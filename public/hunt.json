@@ -1,0 +1,143 @@
+{
+  "v": 1,
+  "id": "TJp2dcXvjfqZ",
+  "title": "A day planned just for you",
+  "intro": "Eight places, one at a time. Each riddle you solve unlocks the next place on your map, and another riddle waits there. The last place has your gift.",
+  "count": 8,
+  "startHint": "Something you drink, with a heart drawn on top.",
+  "iterations": 150000,
+  "places": [
+    {
+      "salt": "EqPDP8D8rXD9VrT4tf8fFw==",
+      "wraps": [
+        {
+          "iv": "hZBfSdQZeNTPfzvt",
+          "ct": "3s8ljzb9egH2kP9FGYWk0Bu113Seg2vjuWh00OqdrMcBsgMJyXUx07NTwcmjCIld"
+        },
+        {
+          "iv": "tE8y2RRvwC6d/wAH",
+          "ct": "XRouuq/vGyuLFVe0gy3yjshXrv9pyngx2eJ9g5Dd5MfBFmmVNiVCLKdCKcXY5Agt"
+        }
+      ],
+      "payload": {
+        "iv": "3xuepAT5HfCzULOy",
+        "ct": "oboA0iNxsoJ3hNj7zmAmV6v+9UYgOcyRp6VL8Quj94nZjWjDFqD2caIJrcf4VlD+vjonGuGheFfFk1mNFHc0iqR1m5g1AA/Z6Y3MWgj3PtaKJNuU5aiLkE0zlBKPoHGCruKzS6VJSdh9qa3HF2MKFA0RfElXVc/Fwu3Gb1Z4BL3uKqI6+IU0S3A="
+      }
+    },
+    {
+      "salt": "sBA71Mz6Vu5fQ6SrzPfDGw==",
+      "wraps": [
+        {
+          "iv": "Kca1nYCcGxI/gG7g",
+          "ct": "jntkkG7+Qem0wd4JfedqBw6zTytlk1Ic4C+uYTEJ2QZstxdittXyYPtxygrk4ppH"
+        },
+        {
+          "iv": "+6n3NCymaHBaHR4Y",
+          "ct": "PbFiogEETk+0lQaprLYryc1kkwCP/NDDlc+QWwKgDdlYHCl7zDctXfDdGr/Qm2a3"
+        }
+      ],
+      "payload": {
+        "iv": "QKL+AJrtQmuvbkYi",
+        "ct": "04flLoujRDx4DdxS3N0IXDzbrPOTCAF/OTs8cZOZ6yix/uIBqDTUrG+EO4HyTSyxijG4nbtFlHfVgte7nH+2PLzoH/MP8oXJ1S8meUU5wRJMsmx9Lkiq99B0RwuOGF2yItCoNgJWL4/LmbL9mAgpWbjcCikVKgUAsd+aeZaqS5TsVymFjzvESeZTFy+YiZOGfndRgCg3spy26rfEMwrD2pE7nDbZGZ1l9P3YpDfscJI="
+      }
+    },
+    {
+      "salt": "174JMrb2xWJwPd9HOWySHg==",
+      "wraps": [
+        {
+          "iv": "w30wTzDO/BiKJNfo",
+          "ct": "wFg3itP0e+gLPiv+RqMVfZgcW4fnZtxHhKvec1wmnEauGjeU2dY6P9sgih5D63oa"
+        }
+      ],
+      "payload": {
+        "iv": "9wzWziT0RqzntQpW",
+        "ct": "dC/YaSspv17hMDH2BGau4mtBBxr3jw/+CjnGiizKYh8Wt6RIjViqv2kkuRXprs7nLFbEiaTk7Kqmpmoj9sCs1d8LE1ZGSSozp8TqDIt/IaA1/0fbFTQ3JaylnL0ADlJddA8iur6vmBma9Q/HuaVuAkG9+iFqE03jFpprVpCNxmdnRIsfOVQiKDTe7tmZmzP1dv+kdLAkr4LT1QE="
+      }
+    },
+    {
+      "salt": "F0kWpc7JFG3S/TBdWPjcqg==",
+      "wraps": [
+        {
+          "iv": "ZQz1Ol41zRsoll+0",
+          "ct": "VygPFkbupO3Woce43sMScyYsIf+bjTr2c7SufkVZ+YzqBbejk9PIAO732Cu6dY81"
+        },
+        {
+          "iv": "8mNuCmpiOSHFdc0a",
+          "ct": "M3az5tPfvNearSPJlHGJibp86GGSwYQYZTCC4X6yhI6Js9yxsBjUtkHmHmQFnSyh"
+        }
+      ],
+      "payload": {
+        "iv": "37eyVOki8gdsBEVZ",
+        "ct": "nsXuemYPqI8MrJb4FNW+NHty162fGwnTXeLIa2+Ozsw2N4AM1GU01Qhk2h2NyJlLRpmmf8tUVHmO4e5RlO/EV6Mf+MzFvdK/dRCtPqGORqpmk27z+MpPsOOuLwsqtJggN33LnUJRrTWcUIN7JAm0qbWRd3zlbb5CMYnhAx3YInzZtPg4MUBBHwut6kSNuYd71mHu"
+      }
+    },
+    {
+      "salt": "OcN7nbA3V9U84HHhAxnipg==",
+      "wraps": [
+        {
+          "iv": "W+Ie6wpUbkvOs/6X",
+          "ct": "5CFUvdIvM743hO4VlXRtqtehnfMuXs0DBIA3r+licri1JNN8eev43sgUSHuCHhOO"
+        },
+        {
+          "iv": "TRKhXNDWMX/kVQCL",
+          "ct": "0UwAdVgB2GdQqupcWOPtm4C09OaAb5twI3iQ8unffOkGxHeiS1DqGduKCiJmqvJF"
+        },
+        {
+          "iv": "6Itq8HPe1wyO26/a",
+          "ct": "4bMi7Xv8Csnm7k1cf4Iv3Wd/FfFrpeuDA9EDY67swG9++bAp0NrezJen8f4r6DUI"
+        }
+      ],
+      "payload": {
+        "iv": "cy1LLXt4DqwXk+q+",
+        "ct": "PR0EsUhEvuELPezDB/I8r9G3u+7An5Iu/ecHRrqYlZqjhs2f4Brt2yRisAVPqbX5SL0kkw6n9z50TSNKStwghPVx8Y8Ks/NQrIkZz8OvTO6KZfoUyTPa+q1mQoY4GgREqBAlS62iqMjkBt69S2zxP1ZazE19Gx59pbNrJ6zWFyVnBUZuN0cxJ9PRycmy+PvZO4w="
+      }
+    },
+    {
+      "salt": "9kidDbJpuCqzk9g9EwAEew==",
+      "wraps": [
+        {
+          "iv": "eeF5g1F1DJbENqQd",
+          "ct": "b5OBZ8k39tB+EIHe1YgPk/kZ40vlgRKQQwmZtKTtzaHAdLvywX7F3gLCTitpr5BA"
+        },
+        {
+          "iv": "Fy+bVJEPdRzL9WN2",
+          "ct": "ubAvkaPNnoYTHBByBhiEV4KkX85iroSsr0oGTK1u7hWHI0kF3xeiL+sLqzK8VLdm"
+        }
+      ],
+      "payload": {
+        "iv": "gjQJe4FBDqhaUGa8",
+        "ct": "jw5o3WfnPcE0dxnzPrFUxdPKditG64gLAIdpNy4fcpfgyUeW9qbc9NDKGiZGch2xvlQU+frqUlVF9e4Pn0hzj731OUd2O97rcdJttDABu3VgBaPOX8O2qUKpmGECRp9dvzyXf2tWSdp/YFEC9PG5UtcKY9cz6p9N1YnKrUj731haERq5O6QaHmT9A7/7deD+OviAjegfWs8="
+      }
+    },
+    {
+      "salt": "wyJKWwvFU3FZ1KCDsnFS7g==",
+      "wraps": [
+        {
+          "iv": "kKwIkVG+gbk5hgFO",
+          "ct": "K25yDaW22kHWebvNYanBpv1lnpIj1Vw7qo/fn/apos/+2njuAQ9D0IyDRqiyYUMj"
+        },
+        {
+          "iv": "UE9L99E/zamwmU2Y",
+          "ct": "kwCvTK7xn0yTB4w6YDhmWzsQE7jjGXak9hAFbJS5OnvMU6GnIoljZkLyNmMtX+9x"
+        }
+      ],
+      "payload": {
+        "iv": "266yGXHpP6YvESMd",
+        "ct": "G9BDyirmBExf9EVzdyCusPQrDiVjnt7PYomlMphe5o6fInm4RK/db38fYgpdmsbW4BQBTMLXrEEFlbr/E4H4PJfI5jdj6copP+8gGIX0GlhZ+znyGO491XI4askifDq70h9pRsOM5n81mCfyfzSL5qM9Lc7RLMG2yDzrufIQe4yqBv9US4drDwEv8+bUkpSObQW3EQSLPupb"
+      }
+    },
+    {
+      "salt": "01TGyF5ZsJReUQIUj/VSPg==",
+      "wraps": [
+        {
+          "iv": "nBVfeAQGXmjTHJC0",
+          "ct": "V2nWPjTE3hJXbMyN0OJSxjgfoNGYtp4z9ap6owxY3/J3BGBj3qvZ1daQvdRvdKdG"
+        }
+      ],
+      "payload": {
+        "iv": "TmDzzCN/kROS3vco",
+        "ct": "8eRDkUmrTJVK1ALgeB3Fp9VV0zHJ0LYvjSNC7BcXgkxtc3pSKHYM9M5K/3cuRpPt9z45u94gLB95SJngYfe+ZzedzQ1oiX2eIqhfR6pMqYZA4S+UfrCOEW3Odc78ta/7xgG1bMnrT7l01B8ioKlg5i9Itgq4QtxlbdUtl7gsUUNX8YRpGTpg7kt4t24viN5+02QuBuIYrmDaEGsuvzV9OxSk9/7kzOOn/1Ng8/w3y11gFFwkg/HMuHAMHKO4bwJAHt8A9B6RQyXjO2ucag=="
+      }
+    }
+  ]
+}
