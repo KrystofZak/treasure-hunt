@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Plain-text hunt drafts and backups contain the answers. Never commit them.
+hunt-draft*.json
+hunt-backup*.json
+
+# Local tooling
+.claude/
+.omc/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.mcp.json
+.playwright-mcp/
