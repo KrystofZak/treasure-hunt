@@ -1,0 +1,267 @@
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource-variable/figtree/index.css';
+
+:root {
+  /* Palette: blush ground, wine ink, one raspberry accent. */
+  --bg: #fbf4f1;
+  --surface: #ffffff;
+  --ink: #3b1424;
+  --muted: #6e4957;
+  --subtle: #8a6472;
+  --accent: #c42d5e;
+  --accent-strong: #9e1f49;
+  --accent-soft: #fbedf1;
+  --line: #f0dfd9;
+  --line-strong: #e2c6ce;
+  --field: #b48f9b;
+  --error: #b3261e;
+  --map-land: #f3e8e3;
+
+  /* Type */
+  --font-ui: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 2.875rem;
+
+  /* Spacing scale (4px steps) */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s12: 3rem;
+
+  /* Radii */
+  --r-field: 0.875rem;
+  --r-card: 1.75rem;
+  --r-panel: 1.5rem;
+  --r-pill: 999px;
+
+  --shadow-card: 0 18px 40px rgb(59 20 36 / 0.1), 0 2px 6px rgb(59 20 36 / 0.05);
+  --shadow-button: 0 8px 20px rgb(196 45 94 / 0.24);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #f6d3de;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent-strong);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons: one primary, one secondary, one quiet style. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 3rem;
+  padding: 0 var(--s5);
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: var(--text-base);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--ease-out),
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+.btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-button);
+}
+.btn--secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn--quiet {
+  min-height: 2.75rem;
+  background: none;
+  color: var(--accent-strong);
+  padding: 0 var(--s3);
+}
+.btn--block {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: var(--text-md);
+}
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+  }
+  .btn--secondary:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+  .btn--quiet:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.field {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--r-field);
+  border: 1px solid var(--field);
+  background: var(--surface);
+  font-size: var(--text-base);
+}
+textarea.field {
+  resize: vertical;
+  line-height: 1.4;
+}
+.field::placeholder {
+  color: var(--subtle);
+}
+
+.seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Map pins */
+.pin {
+  position: relative;
+  cursor: pointer;
+}
+.pin--large {
+  width: 40px;
+  height: 50px;
+}
+.pin--small {
+  width: 30px;
+  height: 38px;
+}
+.pin svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgb(59 20 36 / 0.28));
+}
+.pin__drop {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.pin--current .pin__drop,
+.pin--selected .pin__drop {
+  fill: var(--ink);
+}
+.pin__label {
+  position: absolute;
+  inset: 0 0 auto;
+  padding-top: 18%;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pin--small .pin__label {
+  font-size: 0.8125rem;
+}
+.pin__heart {
+  inset: 16% 27% auto !important;
+  width: 46% !important;
+  height: auto !important;
+  filter: none !important;
+  fill: #fff;
+}
+
+.maplibregl-map {
+  font-family: var(--font-ui);
+}
+.maplibregl-ctrl-attrib {
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

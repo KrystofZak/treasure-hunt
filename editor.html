@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex" />
+    <title>Hunt editor</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="editor" id="editor">
+      <header class="topbar">
+        <div class="topbar__title">
+          <div class="seal topbar__seal" id="topbar-seal"></div>
+          <div>
+            <h1>Hunt editor</h1>
+            <p id="summary" class="topbar__summary" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="topbar__actions">
+          <button type="button" class="btn btn--secondary" id="preview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></svg>
+            Preview her phone
+          </button>
+          <button type="button" class="btn btn--primary" id="publish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+            Download hunt file
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <section class="panel" aria-labelledby="route-heading">
+            <div class="panel__head">
+              <h2 id="route-heading">Route</h2>
+              <button type="button" class="chip" id="add-place" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                <span id="add-place-label">Add a place</span>
+              </button>
+            </div>
+            <div class="empty" id="route-empty" hidden>
+              <p>No places yet. Search for the area of your hunt, press Add a place, then tap the map where her first riddle leads.</p>
+              <button type="button" class="btn btn--quiet" id="load-example">Load the example hunt</button>
+            </div>
+            <ol class="route" id="route"></ol>
+          </section>
+
+          <details class="panel panel--details">
+            <summary>Start screen she sees</summary>
+            <div class="stack">
+              <label class="label">Title<input class="field" id="hunt-title" /></label>
+              <label class="label">Intro<textarea class="field" id="hunt-intro" rows="4"></textarea></label>
+            </div>
+          </details>
+
+          <section class="panel panel--tinted" aria-labelledby="card-heading">
+            <div class="startcard">
+              <div class="qr" id="qr" role="img" aria-label="QR code that opens her hunt"></div>
+              <div class="stack stack--tight">
+                <h2 id="card-heading">Her start card</h2>
+                <p class="muted">The code opens the hunt on her phone. Riddle 1 is printed under it.</p>
+              </div>
+            </div>
+            <label class="label">Her link<input class="field" id="hunt-url" inputmode="url" /></label>
+            <div class="row-wrap">
+              <button type="button" class="btn btn--secondary" id="print-start">Print start card</button>
+              <button type="button" class="btn btn--secondary" id="print-riddles">Print riddle cards</button>
+            </div>
+          </section>
+
+          <div class="problems" id="problems" role="status" hidden></div>
+
+          <details class="panel panel--details">
+            <summary>Backup</summary>
+            <div class="stack">
+              <p class="muted">Your draft is saved in this browser. Keep a copy before clearing browser data or switching computers. The backup contains the answers, so don't put it in the repo.</p>
+              <div class="row-wrap">
+                <button type="button" class="btn btn--secondary" id="backup">Download backup</button>
+                <label class="btn btn--secondary file-button">Restore backup<input type="file" id="restore" accept="application/json,.json" class="visually-hidden" /></label>
+              </div>
+            </div>
+          </details>
+        </aside>
+
+        <main class="mapzone" aria-label="Map">
+          <form class="search" id="search" role="search">
+            <label class="visually-hidden" for="search-input">Find a place</label>
+            <input class="field search__input" id="search-input" placeholder="Find an address or place" autocomplete="off" />
+            <button type="submit" class="btn btn--secondary search__button" id="search-button">Search</button>
+            <ul class="search__results" id="search-results" hidden></ul>
+          </form>
+          <div id="map" class="map"></div>
+          <p class="map-tip" id="add-tip" role="status" hidden></p>
+
+          <section class="card" id="place-card" aria-labelledby="place-heading" hidden>
+            <div class="card__head">
+              <h2 id="place-heading"></h2>
+              <div class="card__head-actions">
+                <button type="button" class="icon-button" id="delete-place" aria-label="Delete this place">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                </button>
+                <button type="button" class="icon-button" id="close-card" aria-label="Close">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+              </div>
+            </div>
+            <p class="delete-confirm" id="delete-confirm" hidden></p>
+            <label class="label">Riddle that unlocks it<textarea class="field field--riddle" id="f-riddle" rows="3"></textarea><span class="help" id="riddle-where"></span></label>
+            <label class="label">Answer<input class="field" id="f-answer" autocomplete="off" /><span class="help">Capitals, spaces and accents don't matter.</span></label>
+            <label class="label">Also accept<input class="field" id="f-also" placeholder="Optional, separate with commas" autocomplete="off" /></label>
+            <label class="label">Hint for the riddle<input class="field" id="f-hint" placeholder="Optional" /></label>
+            <label class="label">Place name she sees<input class="field" id="f-name" /></label>
+            <label class="label">Note she sees when it unlocks<input class="field" id="f-note" placeholder="Optional, e.g. where to look" /></label>
+            <label class="label" id="finale-wrap">What she reads when she finds the gift<textarea class="field field--riddle" id="f-finale" rows="3"></textarea></label>
+            <p class="help">Drag the pin on the map to move this place.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+    <div id="print-root" class="print-root" aria-hidden="true"></div>
+    <script type="module" src="/src/editor/main.ts"></script>
+  </body>
+</html>
