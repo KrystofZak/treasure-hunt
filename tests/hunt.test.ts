@@ -5,14 +5,13 @@ import { type Draft, isPublishedHunt, publishHunt, unlockPlace, validateDraft } 
 // Low iteration count keeps the tests fast; the real default is much higher.
 const FAST = 1_000;
 
-/** A start and two places: riddle 1 leads to "First", riddle 2 to "Gift". */
+/** Two places: riddle 1 leads to "First", riddle 2 to "Gift". */
 function smallDraft(): Draft {
   return {
     title: 'Test hunt',
     intro: 'Intro',
     finale: 'You made it.',
     places: [
-      { id: 's', lat: 49, lng: 13, name: 'Park gate', note: 'Begin here', riddle: '', answer: '', alsoAccept: '', hint: '' },
       { id: 'a', lat: 50, lng: 14, name: 'First', note: 'Look left', riddle: 'r1\nline two', answer: 'Latte', alsoAccept: '', hint: 'drink' },
       { id: 'b', lat: 51, lng: 15, name: 'Gift', note: '', riddle: 'r2', answer: 'Řeka', alsoAccept: 'river, stream', hint: 'water' },
     ],
@@ -20,27 +19,22 @@ function smallDraft(): Draft {
 }
 
 describe('validateDraft', () => {
-  it('accepts a complete draft, where the start needs no riddle or password', () => {
+  it('accepts a complete draft', () => {
     expect(validateDraft(smallDraft())).toEqual([]);
     expect(validateDraft(demoDraft())).toEqual([]);
   });
 
-  it('asks for a start and a place after it', () => {
-    expect(validateDraft({ ...smallDraft(), places: [] })).toEqual(['Add the start and at least one place to the map.']);
-    expect(validateDraft({ ...smallDraft(), places: smallDraft().places.slice(0, 1) })).toEqual([
-      'Add at least one place after the start.',
-    ]);
+  it('asks for at least one place', () => {
+    expect(validateDraft({ ...smallDraft(), places: [] })).toEqual(['Add at least one place to the map.']);
   });
 
-  it('names each missing piece, numbering places after the start', () => {
+  it('names each missing piece', () => {
     const draft = smallDraft();
-    draft.places[0].name = '';
-    draft.places[2].riddle = ' ';
-    draft.places[2].answer = ' ';
-    draft.places[2].alsoAccept = '';
-    draft.places[2].name = '';
+    draft.places[1].riddle = ' ';
+    draft.places[1].answer = ' ';
+    draft.places[1].alsoAccept = '';
+    draft.places[1].name = '';
     expect(validateDraft(draft)).toEqual([
-      'The start needs a name she will see.',
       'Place 2 needs the riddle that leads there.',
       'Place 2 needs a password.',
       'Place 2 needs a name she will see.',
@@ -49,17 +43,17 @@ describe('validateDraft', () => {
 
   it('accepts a password given only as an alternative', () => {
     const draft = smallDraft();
-    draft.places[1].answer = '';
-    draft.places[1].alsoAccept = 'coffee';
+    draft.places[0].answer = '';
+    draft.places[0].alsoAccept = 'coffee';
     expect(validateDraft(draft)).toEqual([]);
   });
 });
 
 describe('publishHunt and unlockPlace', () => {
-  it('shows the start and riddle 1, then each password unlocks the next riddle', async () => {
+  it('shows riddle 1 and an X over the gift, then each password unlocks the next riddle', async () => {
     const hunt = await publishHunt(smallDraft(), FAST);
     expect(hunt.count).toBe(2);
-    expect(hunt.start).toEqual({ name: 'Park gate', note: 'Begin here', lat: 49, lng: 13 });
+    expect(hunt.mark).toEqual({ lat: 51, lng: 15 });
     expect(hunt.startRiddle).toBe('r1\nline two');
     expect(hunt.startHint).toBe('drink');
 
@@ -87,9 +81,9 @@ describe('publishHunt and unlockPlace', () => {
 
   it('accepts number passwords', async () => {
     const draft = smallDraft();
-    draft.places[1].answer = '1';
-    draft.places[2].answer = '2';
-    draft.places[2].alsoAccept = '';
+    draft.places[0].answer = '1';
+    draft.places[1].answer = '2';
+    draft.places[1].alsoAccept = '';
     const hunt = await publishHunt(draft, FAST);
     expect((await unlockPlace(hunt, 0, '1'))?.name).toBe('First');
     expect(await unlockPlace(hunt, 1, '1')).toBeNull();
@@ -114,15 +108,16 @@ describe('publishHunt and unlockPlace', () => {
   it('keeps everything after riddle 1 out of the published file', async () => {
     const draft = demoDraft();
     const json = JSON.stringify(await publishHunt(draft, FAST));
-    const [start, first, ...rest] = draft.places;
-    // The start and riddle 1 are on her screen from the beginning.
-    expect(json).toContain(start.name);
+    const [first, ...rest] = draft.places;
+    // Riddle 1 is on her screen from the beginning.
     expect(json).toContain(first.riddle);
-    for (const place of [first, ...rest]) {
+    const gift = draft.places[draft.places.length - 1];
+    for (const place of draft.places) {
       expect(json).not.toContain(place.name);
       expect(json).not.toContain(place.note);
-      expect(json).not.toContain(String(place.lat));
       expect(json.toLowerCase()).not.toContain(`"${place.answer}"`);
+      // The X shows where the gift is; every other spot stays hidden.
+      if (place !== gift) expect(json).not.toContain(String(place.lat));
     }
     for (const place of rest) expect(json).not.toContain(place.riddle);
     expect(json).not.toContain(draft.finale);
@@ -131,7 +126,7 @@ describe('publishHunt and unlockPlace', () => {
   it('plays the whole demo hunt', async () => {
     const draft = demoDraft();
     const hunt = await publishHunt(draft, FAST);
-    const stops = draft.places.slice(1);
+    const stops = draft.places;
     expect(hunt.startRiddle).toBe(stops[0].riddle);
     for (const [index, place] of stops.entries()) {
       const unlocked = await unlockPlace(hunt, index, place.answer);
@@ -142,7 +137,7 @@ describe('publishHunt and unlockPlace', () => {
   });
 
   it('refuses to publish an incomplete draft', async () => {
-    await expect(publishHunt({ ...smallDraft(), places: [] }, FAST)).rejects.toThrow('Add the start');
+    await expect(publishHunt({ ...smallDraft(), places: [] }, FAST)).rejects.toThrow('Add at least one place');
   });
 
   it('gives every publish a new id and new ciphertext', async () => {
@@ -158,11 +153,11 @@ describe('isPublishedHunt', () => {
     expect(isPublishedHunt(await publishHunt(smallDraft(), FAST))).toBe(true);
   });
 
-  it('rejects other data, including the old format without a start', async () => {
+  it('rejects other data, including older formats without the X', async () => {
     expect(isPublishedHunt(null)).toBe(false);
     expect(isPublishedHunt({})).toBe(false);
     expect(isPublishedHunt(smallDraft())).toBe(false);
-    const { start: _start, ...noStart } = await publishHunt(smallDraft(), FAST);
-    expect(isPublishedHunt({ ...noStart, v: 1 })).toBe(false);
+    const { mark: _mark, ...noMark } = await publishHunt(smallDraft(), FAST);
+    expect(isPublishedHunt({ ...noMark, v: 2 })).toBe(false);
   });
 });

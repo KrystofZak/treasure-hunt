@@ -22,7 +22,6 @@
   order: -1;
 }
 .place-card,
-.start-place,
 .answer,
 .footer {
   order: 1;
@@ -198,21 +197,6 @@
   font-size: var(--text-md);
   color: var(--muted);
   text-wrap: pretty;
-}
-
-/* Start: where she begins, under the map. */
-.start-place {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s2);
-}
-.start-place__name {
-  font-weight: 700;
-  font-size: var(--text-md);
-}
-.start-place .btn {
-  margin-top: var(--s2);
 }
 
 /* One authored moment: a newly unlocked place, or the gift screen, slides in. */

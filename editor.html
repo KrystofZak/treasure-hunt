@@ -41,7 +41,7 @@
               </button>
             </div>
             <div class="empty" id="route-empty" hidden>
-              <p>No places yet. Search for the area of your hunt, press Add a place, then tap the map where she starts.</p>
+              <p>No places yet. Search for the area of your hunt, press Add a place, then tap the map where her first riddle leads. Her map starts with a big X over the last place.</p>
               <button type="button" class="btn btn--quiet" id="load-example">Load the example hunt</button>
             </div>
             <ol class="route" id="route"></ol>
@@ -107,11 +107,10 @@
               </div>
             </div>
             <p class="delete-confirm" id="delete-confirm" hidden></p>
-            <p class="help" id="start-help" hidden>She sees the start on her map from the beginning, with riddle 1 under it. Riddle 1 is written on place 1.</p>
-            <label class="label" id="riddle-wrap">Riddle that leads here<textarea class="field field--riddle" id="f-riddle" rows="5"></textarea><span class="help" id="riddle-where"></span></label>
-            <label class="label" id="answer-wrap">Password she finds here<input class="field" id="f-answer" autocomplete="off" /><span class="help">Leave it there yourself, or use a word already written there. Capitals, spaces and accents don't matter.</span></label>
-            <label class="label" id="also-wrap">Also accept<input class="field" id="f-also" placeholder="Optional, separate with commas" autocomplete="off" /></label>
-            <label class="label" id="hint-wrap">Hint for the riddle<input class="field" id="f-hint" placeholder="Optional" /></label>
+            <label class="label">Riddle that leads here<textarea class="field field--riddle" id="f-riddle" rows="5"></textarea><span class="help" id="riddle-where"></span></label>
+            <label class="label">Password she finds here<input class="field" id="f-answer" autocomplete="off" /><span class="help">Leave it there yourself, or use a word already written there. Capitals, spaces and accents don't matter.</span></label>
+            <label class="label">Also accept<input class="field" id="f-also" placeholder="Optional, separate with commas" autocomplete="off" /></label>
+            <label class="label">Hint for the riddle<input class="field" id="f-hint" placeholder="Optional" /></label>
             <label class="label">Place name she sees<input class="field" id="f-name" /></label>
             <label class="label" id="note-wrap">Note she sees when she gets there<input class="field" id="f-note" placeholder="Optional, e.g. where to look" /></label>
             <label class="label" id="finale-wrap">What she reads when she types the last password<textarea class="field field--riddle" id="f-finale" rows="3"></textarea></label>

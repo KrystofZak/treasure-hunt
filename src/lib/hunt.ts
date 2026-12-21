@@ -13,21 +13,18 @@ import {
   unseal,
 } from './crypto.ts';
 
-/**
- * One stop as you edit it. Lives only on your computer.
- * The first stop is the start: she sees it from the beginning, so it has no riddle or password.
- */
+/** One place as you edit it. Lives only on your computer. */
 export interface DraftPlace {
   id: string;
   lat: number;
   lng: number;
-  /** Shown to her: the start from the beginning, any other place once she types its password. */
+  /** Shown to her once she types the password found here. */
   name: string;
   /** Optional line shown under the name, e.g. where to look. */
   note: string;
-  /** The riddle that leads her here. She reads it on her phone. Unused on the start. */
+  /** The riddle that leads her here. She reads it on her phone. */
   riddle: string;
-  /** The password she finds at this place. Unused on the start. */
+  /** The password she finds at this place. */
   answer: string;
   /** Comma-separated extra spellings of the password that also count. */
   alsoAccept: string;
@@ -40,7 +37,7 @@ export interface Draft {
   intro: string;
   /** Shown when she types the password at the last place, where the gift is. */
   finale: string;
-  /** The start first, then the places in order. */
+  /** In order. The last one is the gift, and her map starts with a big X over it. */
   places: DraftPlace[];
 }
 
@@ -58,10 +55,8 @@ export interface PlacePayload {
   finale?: string;
 }
 
-/** The start is on her map from the beginning, so it is published in plain text. */
-export interface PublishedStart {
-  name: string;
-  note: string;
+/** A spot on the map. */
+export interface Point {
   lat: number;
   lng: number;
 }
@@ -73,17 +68,18 @@ export interface PublishedPlace {
   payload: Sealed;
 }
 
-/** The file that gets deployed. Everything after riddle 1 is encrypted. */
+/** The file that gets deployed. Everything after riddle 1 and the X is encrypted. */
 export interface PublishedHunt {
-  v: 2;
+  v: 3;
   id: string;
   title: string;
   intro: string;
-  start: PublishedStart;
-  /** Riddle 1, which leads from the start to place 1. */
+  /** The big X on her map from the beginning, over the last place, where the gift is. */
+  mark: Point;
+  /** Riddle 1, which leads to place 1. */
   startRiddle: string;
   startHint: string;
-  /** Places after the start, each unlocked by the password found there. */
+  /** Places, each unlocked by the password found there. */
   count: number;
   iterations: number;
   places: PublishedPlace[];
@@ -94,7 +90,7 @@ export function emptyDraft(): Draft {
     // She reads these, so they start in Czech like the rest of her app.
     title: 'Den naplánovaný jen pro tebe',
     intro:
-      'Začni na místě, které vidíš na mapě. Hádanka tě dovede na další místo a tam najdeš heslo, které odemkne další hádanku. Na konci čeká poklad.',
+      'Na mapě máš zatím jen křížek. Hádanka tě dovede na první místo a tam najdeš heslo, které odemkne další hádanku. Na konci čeká poklad.',
     finale: 'Našla jsi všechna místa. Tvůj dárek je přímo tady.',
     places: [],
   };
@@ -104,13 +100,9 @@ const hasSpot = (place: DraftPlace) => Number.isFinite(place.lat) && Number.isFi
 
 /** Problems that stop a hunt from being published, in plain words. */
 export function validateDraft(draft: Draft): string[] {
-  const [start, ...places] = draft.places;
-  if (!start) return ['Add the start and at least one place to the map.'];
+  if (draft.places.length === 0) return ['Add at least one place to the map.'];
   const problems: string[] = [];
-  if (start.name.trim() === '') problems.push('The start needs a name she will see.');
-  if (!hasSpot(start)) problems.push('The start needs a spot on the map.');
-  if (places.length === 0) problems.push('Add at least one place after the start.');
-  places.forEach((place, index) => {
+  draft.places.forEach((place, index) => {
     const label = `Place ${index + 1}`;
     if (place.riddle.trim() === '') problems.push(`${label} needs the riddle that leads there.`);
     if (acceptedAnswers(place.answer, place.alsoAccept).length === 0) problems.push(`${label} needs a password.`);
@@ -128,7 +120,8 @@ export async function publishHunt(draft: Draft, iterations = KDF_ITERATIONS): Pr
   const problems = validateDraft(draft);
   if (problems.length > 0) throw new Error(problems.join(' '));
 
-  const [start, ...stops] = draft.places;
+  const stops = draft.places;
+  const gift = stops[stops.length - 1];
   const places: PublishedPlace[] = [];
   for (const [index, place] of stops.entries()) {
     const next = stops[index + 1];
@@ -158,11 +151,11 @@ export async function publishHunt(draft: Draft, iterations = KDF_ITERATIONS): Pr
   }
 
   return {
-    v: 2,
+    v: 3,
     id: randomId(),
     title: draft.title.trim(),
     intro: draft.intro.trim(),
-    start: { name: start.name.trim(), note: start.note.trim(), lat: start.lat, lng: start.lng },
+    mark: { lat: gift.lat, lng: gift.lng },
     startRiddle: stops[0].riddle.trim(),
     startHint: stops[0].hint.trim(),
     count: places.length,
@@ -197,16 +190,9 @@ function isSealed(value: unknown): value is Sealed {
   return typeof v === 'object' && v !== null && typeof v.iv === 'string' && typeof v.ct === 'string';
 }
 
-function isStart(value: unknown): value is PublishedStart {
-  const s = value as PublishedStart;
-  return (
-    typeof s === 'object' &&
-    s !== null &&
-    typeof s.name === 'string' &&
-    typeof s.note === 'string' &&
-    Number.isFinite(s.lat) &&
-    Number.isFinite(s.lng)
-  );
+function isPoint(value: unknown): value is Point {
+  const p = value as Point;
+  return typeof p === 'object' && p !== null && Number.isFinite(p.lat) && Number.isFinite(p.lng);
 }
 
 export function isPublishedHunt(value: unknown): value is PublishedHunt {
@@ -214,11 +200,11 @@ export function isPublishedHunt(value: unknown): value is PublishedHunt {
   return (
     typeof h === 'object' &&
     h !== null &&
-    h.v === 2 &&
+    h.v === 3 &&
     typeof h.id === 'string' &&
     typeof h.title === 'string' &&
     typeof h.intro === 'string' &&
-    isStart(h.start) &&
+    isPoint(h.mark) &&
     typeof h.startRiddle === 'string' &&
     typeof h.startHint === 'string' &&
     typeof h.iterations === 'number' &&

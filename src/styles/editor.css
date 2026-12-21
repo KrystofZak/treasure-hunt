@@ -272,19 +272,19 @@
   background: var(--ink);
   color: var(--on-accent);
 }
-/* The start shows its flag and the last place the seal, as on the map. */
-.route__num--mark,
-.route__item.is-selected .route__num--mark {
+/* The last place shows the seal, as on the map. */
+.route__num--gift,
+.route__item.is-selected .route__num--gift {
   border: 0;
   background: none;
   filter: drop-shadow(0 1px 1px rgb(60 35 10 / 0.3));
 }
-.route__num--mark svg {
+.route__num--gift svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.route__item.is-selected .route__num--mark {
+.route__item.is-selected .route__num--gift {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }

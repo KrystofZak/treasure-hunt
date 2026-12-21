@@ -19,10 +19,6 @@ const ui = {
   start: byId('screen-start'),
   startTitle: byId('start-title'),
   startIntro: byId('start-intro'),
-  startPlace: byId('start-place'),
-  startName: byId('start-name'),
-  startNote: byId('start-note'),
-  directions: byId<HTMLAnchorElement>('directions'),
   place: byId('screen-place'),
   placeProgress: byId('place-progress'),
   dots: byId('dots'),
@@ -98,15 +94,10 @@ async function boot(): Promise<void> {
   render();
 }
 
-/** The last place she reached, or the start before she has found any. */
+/** The last place she reached, or the X before she has found any. */
 function currentSpot(): LngLat {
   const place = progress.unlocked[progress.unlocked.length - 1];
-  return place ? [place.lng, place.lat] : [hunt.start.lng, hunt.start.lat];
-}
-
-function directionsUrl(lat: number, lng: number): string {
-  const params = new URLSearchParams({ api: '1', destination: `${lat},${lng}`, travelmode: 'walking' });
-  return `https://www.google.com/maps/dir/?${params}`;
+  return place ? [place.lng, place.lat] : [hunt.mark.lng, hunt.mark.lat];
 }
 
 function render(): void {
@@ -116,16 +107,11 @@ function render(): void {
   const screen = progress.finished ? 'done' : found === 0 ? 'start' : 'place';
 
   show(ui.start, screen === 'start');
-  show(ui.startPlace, screen === 'start');
   show(ui.place, screen === 'place');
   show(ui.done, screen === 'done');
 
   ui.startTitle.textContent = hunt.title;
   ui.startIntro.textContent = hunt.intro;
-  ui.startName.textContent = `Začni tady: ${hunt.start.name}`;
-  ui.startNote.textContent = hunt.start.note;
-  show(ui.startNote, hunt.start.note !== '');
-  ui.directions.href = directionsUrl(hunt.start.lat, hunt.start.lng);
 
   if (place) {
     ui.placeProgress.textContent = `Místo ${found} z ${total}`;
@@ -184,35 +170,31 @@ function mapPadding(): number {
   return Math.max(24, Math.min(56, Math.round(ui.mapContainer.clientWidth * 0.15)));
 }
 
-/** Her map shows the start and the places she has reached, never the one she is looking for. */
-function drawMap({ addPin, createMap, frame, pinElement, setRoute }: MapLib): void {
-  const start: LngLat = [hunt.start.lng, hunt.start.lat];
-  const points: LngLat[] = [start, ...progress.unlocked.map((p): LngLat => [p.lng, p.lat])];
-  huntMap ??= createMap(ui.mapContainer, points[points.length - 1], 15);
+/** Her map shows the big X and the places she has reached, never the one she is looking for. */
+function drawMap({ addPin, createMap, focusOn, frame, pinElement, setMark, setRoute }: MapLib): void {
+  const mark: LngLat = [hunt.mark.lng, hunt.mark.lat];
+  const points: LngLat[] = progress.unlocked.map((p): LngLat => [p.lng, p.lat]);
+  huntMap ??= createMap(ui.mapContainer, points[points.length - 1] ?? mark, 15);
   const { map, ready } = huntMap;
   map.resize();
 
   for (const marker of markers) marker.remove();
-  const atStart = progress.unlocked.length === 0;
-  const startPin = pinElement('', 'start', atStart ? 'large' : 'small');
-  startPin.setAttribute('role', 'img');
-  startPin.setAttribute('aria-label', `Start: ${hunt.start.name}`);
-  markers = [
-    addPin(map, start, startPin),
-    ...progress.unlocked.map((place, i) => {
-      const isLastPlace = i === hunt.count - 1;
-      const isCurrent = i === progress.unlocked.length - 1 && !progress.finished;
-      const variant = isLastPlace ? 'gift' : isCurrent ? 'current' : 'default';
-      const element = pinElement(String(i + 1), variant, isCurrent ? 'large' : 'small');
-      element.setAttribute('role', 'img');
-      element.setAttribute('aria-label', `Místo ${i + 1}: ${place.name}`);
-      return addPin(map, [place.lng, place.lat], element);
-    }),
-  ];
+  markers = progress.unlocked.map((place, i) => {
+    const isLastPlace = i === hunt.count - 1;
+    const isCurrent = i === progress.unlocked.length - 1 && !progress.finished;
+    const element = pinElement(String(i + 1), isLastPlace ? 'gift' : 'default', isCurrent ? 'large' : 'small');
+    if (isCurrent && !isLastPlace) element.classList.add('pin--selected');
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', `Místo ${i + 1}: ${place.name}`);
+    return addPin(map, [place.lng, place.lat], element);
+  });
 
   void ready.then(() => {
+    setMark(map, mark);
     setRoute(map, points);
-    frame(map, progress.finished ? points : points.slice(-2), mapPadding());
+    // Close enough to read the streets around the X.
+    if (points.length === 0) focusOn(map, mark, mapPadding(), 16);
+    else frame(map, progress.finished ? points : points.slice(-2), mapPadding());
   });
 }
 

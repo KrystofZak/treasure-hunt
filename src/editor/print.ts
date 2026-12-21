@@ -25,7 +25,7 @@ function startCard(draft: Draft, url: string): HTMLElement {
 function passwordCard(draft: Draft, index: number): HTMLElement {
   const place = draft.places[index];
   return el('article', { class: 'pcard' }, [
-    el('p', { class: 'pcard__label', text: `Místo ${index}` }),
+    el('p', { class: 'pcard__label', text: `Místo ${index + 1}` }),
     el('p', { class: 'pcard__password', text: place.answer }),
     el('p', { class: 'pcard__small', text: 'Napiš to do telefonu.' }),
     el('p', { class: 'pcard__footer', text: place.name }),
@@ -34,20 +34,19 @@ function passwordCard(draft: Draft, index: number): HTMLElement {
 
 /** Problems that make a print useless, in plain words. */
 export function printProblems(draft: Draft, which: 'start' | 'passwords'): string[] {
-  if (draft.places.length === 0) return ['Add the start first.'];
   if (which === 'start') return [];
-  if (draft.places.length < 2) return ['Password cards are for the places after the start. Add a place first.'];
+  if (draft.places.length === 0) return ['Add a place first.'];
   return draft.places
     .map((place, i) => ({ place, i }))
-    .filter(({ place, i }) => i > 0 && place.answer.trim() === '')
-    .map(({ i }) => `Place ${i} needs its password before you print the password cards.`);
+    .filter(({ place }) => place.answer.trim() === '')
+    .map(({ i }) => `Place ${i + 1} needs its password before you print the password cards.`);
 }
 
 export function printCards(root: HTMLElement, draft: Draft, which: 'start' | 'passwords', url: string): void {
   const cards =
     which === 'start'
       ? [startCard(draft, url)]
-      : draft.places.slice(1).map((_, i) => passwordCard(draft, i + 1));
+      : draft.places.map((_, i) => passwordCard(draft, i));
   const pages: HTMLElement[] = [];
   for (let i = 0; i < cards.length; i += 4) {
     pages.push(el('section', { class: 'ppage' }, cards.slice(i, i + 4)));

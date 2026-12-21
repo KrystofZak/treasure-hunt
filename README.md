@@ -1,15 +1,15 @@
 # Treasure hunt
 
-A one-day treasure hunt on a phone. You plan a route on a map: a start and the places after it. Each riddle on her phone leads to a place, and at that place she finds a password that unlocks the next riddle. The password at the last place unlocks the gift.
+A one-day treasure hunt on a phone. You plan a route of places on a map. Each riddle on her phone leads to a place, and at that place she finds a password that unlocks the next riddle. The password at the last place unlocks the gift.
 
-- **Her app:** `index.html`. She scans the QR code on her start card, sees the start on her map and reads riddle 1. Her map only shows the start and the places she has already reached.
+- **Her app:** `index.html`. She scans the QR code on her start card and reads riddle 1 under a map that shows only a big red X over the last place, where the gift is. After that her map shows the places she has reached, never the one she is looking for.
 - **Your editor:** `editor.html`. Plan the route, write the riddles and passwords, print the cards and download the hunt file.
 
 Live: https://krystofzak.github.io/treasure-hunt/ (editor at `/editor.html`).
 
 ## No spoilers in the repo
 
-The published `public/hunt.json` holds only the start and riddle 1 in plain text, because she sees them from the beginning. Everything else (place names, coordinates, notes, riddles 2 onwards and the final message) is encrypted per place (AES-GCM) with a key derived from that place's password (PBKDF2-SHA256, 150,000 rounds). The next riddle can only be read once the password before it has been typed, so the repo and the site can stay public.
+The published `public/hunt.json` holds only riddle 1 and the spot of the X in plain text, because she sees them from the beginning. Everything else (place names, other coordinates, notes, riddles 2 onwards and the final message) is encrypted per place (AES-GCM) with a key derived from that place's password (PBKDF2-SHA256, 150,000 rounds). The next riddle can only be read once the password before it has been typed, so the repo and the site can stay public.
 
 Short passwords such as `1` or `2` are fine for a test run but easy to guess. Use real words on the day.
 
@@ -18,15 +18,14 @@ Passwords ignore capitals, spaces, punctuation and accents, so `Café`, `cafe` a
 ## Planning a hunt
 
 1. Open the editor: `npm run dev`, then http://localhost:5173/editor.html (or use the live `/editor.html`).
-2. Search for the area, press **Add a place** and tap the map for the start, then for each place in order. Drag pins to adjust, and use the arrows to reorder.
-3. The first stop is the start. Give it the name she sees; it needs no riddle or password.
-4. For each place after the start, fill in:
+2. Search for the area, press **Add a place** and tap the map for each place, in order. Drag pins to adjust, and use the arrows to reorder.
+3. For each place, fill in:
    - the riddle that leads to it
    - the password she finds there (leave a card, or use a word already written there)
    - the place name she sees
    - an optional hint and note
-5. The last place is the gift. Write what she reads when she types its password.
-6. **Preview her phone** plays the draft in a new tab. Preview progress is kept separate from hers.
+4. The last place is the gift, and her map starts with the X over it. Write what she reads when she types its password.
+5. **Preview her phone** plays the draft in a new tab. Preview progress is kept separate from hers.
 
 The draft autosaves in that browser only. Use **Backup** to download a copy (it contains the riddles and passwords, so keep it out of the repo; `.gitignore` already blocks `hunt-backup*.json` and `hunt-draft*.json`).
 
