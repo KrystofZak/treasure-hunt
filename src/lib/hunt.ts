@@ -73,10 +73,11 @@ export interface PublishedHunt {
 
 export function emptyDraft(): Draft {
   return {
-    title: 'A day planned just for you',
+    // She reads these, so they start in Czech like the rest of her app.
+    title: 'Den naplánovaný jen pro tebe',
     intro:
-      'Each riddle you solve unlocks the next place on your map, and another riddle waits there. The last place has your gift.',
-    finale: 'You found every place. Your gift is right here.',
+      'Každá vyřešená hádanka ti na mapě odemkne další místo a tam na tebe čeká další hádanka. Na posledním místě najdeš dárek.',
+    finale: 'Našla jsi všechna místa. Tvůj dárek je přímo tady.',
     places: [],
   };
 }

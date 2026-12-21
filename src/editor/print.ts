@@ -1,23 +1,24 @@
 import { renderSVG } from 'uqr';
 import { el } from '../lib/dom.ts';
 import type { Draft } from '../lib/hunt.ts';
-import { SEAL_SVG } from '../lib/seal.ts';
+import { MARK_SVG } from '../lib/mark.ts';
 
 export function qrSvg(url: string): string {
-  return renderSVG(url, { ecc: 'M', border: 2, blackColor: '#3B1424', whiteColor: '#FFFFFF' });
+  // Ink on light papyrus keeps well over the contrast scanners need.
+  return renderSVG(url, { ecc: 'M', border: 2, blackColor: '#2E1F12', whiteColor: '#F3E6C8' });
 }
 
 function startCard(draft: Draft, url: string): HTMLElement {
   const seal = el('div', { class: 'pcard__seal' });
-  seal.innerHTML = SEAL_SVG;
+  seal.innerHTML = MARK_SVG;
   const qr = el('div', { class: 'pcard__qr' });
   qr.innerHTML = qrSvg(url);
   return el('article', { class: 'pcard pcard--start' }, [
     seal,
     el('h1', { class: 'pcard__title', text: draft.title }),
     qr,
-    el('p', { class: 'pcard__small', text: 'Scan me to begin' }),
-    el('p', { class: 'pcard__label', text: 'Riddle 1' }),
+    el('p', { class: 'pcard__small', text: 'Naskenuj kód telefonem a začni' }),
+    el('p', { class: 'pcard__label', text: 'Hádanka 1' }),
     el('p', { class: 'pcard__riddle', text: draft.places[0]?.riddle ?? '' }),
   ]);
 }
@@ -25,10 +26,13 @@ function startCard(draft: Draft, url: string): HTMLElement {
 function riddleCard(draft: Draft, index: number): HTMLElement {
   const foundAt = draft.places[index - 1];
   return el('article', { class: 'pcard' }, [
-    el('p', { class: 'pcard__label', text: `Riddle ${index + 1}` }),
+    el('p', { class: 'pcard__label', text: `Hádanka ${index + 1}` }),
     el('p', { class: 'pcard__riddle pcard__riddle--big', text: draft.places[index].riddle }),
-    el('p', { class: 'pcard__small', text: 'Solve it, then type the answer on your phone.' }),
-    el('p', { class: 'pcard__footer', text: `Waiting for you at ${foundAt.name || `place ${index}`}` }),
+    el('p', { class: 'pcard__small', text: 'Vyřeš ji a odpověď napiš do telefonu.' }),
+    el('p', {
+      class: 'pcard__footer',
+      text: foundAt.name ? `Čekala na tebe na místě ${index}: ${foundAt.name}` : `Čekala na tebe na místě ${index}`,
+    }),
   ]);
 }
 
