@@ -5,7 +5,7 @@ import { byId, el, show } from '../lib/dom.ts';
 import { type Draft, type DraftPlace, publishHunt, validateDraft } from '../lib/hunt.ts';
 import { PREVIEW_KEY } from '../lib/keys.ts';
 import { type LngLat, type Padding, addPin, createMap, focusOn, frame, pinElement, setRoute } from '../lib/map.ts';
-import { SEAL_SVG } from '../lib/seal.ts';
+import { MARK_SVG } from '../lib/mark.ts';
 import { demoDraft } from './demo.ts';
 import { isDraft, loadDraft, newPlaceId, routeLengthKm, saveDraft } from './draft.ts';
 import { printCards, printProblems, qrSvg } from './print.ts';
@@ -59,7 +59,7 @@ const fields = {
 } satisfies Record<string, HTMLInputElement | HTMLTextAreaElement>;
 const finaleField = byId<HTMLTextAreaElement>('f-finale');
 
-byId('topbar-seal').innerHTML = SEAL_SVG;
+byId('topbar-seal').innerHTML = MARK_SVG;
 
 let draft: Draft = loadDraft();
 let selectedId: string | null = draft.places[0]?.id ?? null;
@@ -114,6 +114,14 @@ function renderSummary(): void {
     : `${counts}. This browser didn't save the draft. Download a backup to keep it.`;
 }
 
+/** The place number in the route list; the gift shows the seal, as on the map. */
+function routeNumber(number: number, isGift: boolean): HTMLElement {
+  if (!isGift) return el('span', { class: 'route__num', text: String(number) });
+  const badge = el('span', { class: 'route__num route__num--gift' });
+  badge.innerHTML = `${MARK_SVG}<span class="visually-hidden">${number}</span>`;
+  return badge;
+}
+
 function renderRoute(): void {
   const n = draft.places.length;
   show(ui.routeEmpty, n === 0);
@@ -132,7 +140,7 @@ function renderRoute(): void {
           on: { click: () => selectPlace(place.id) },
         },
         [
-          el('span', { class: 'route__num', text: String(i + 1) }),
+          routeNumber(i + 1, isLast && n > 1),
           el('span', { class: 'route__text' }, [
             el('span', { class: 'route__name', text: place.name || 'Unnamed place' }),
             el('span', { class: 'route__sub', text: sub }),

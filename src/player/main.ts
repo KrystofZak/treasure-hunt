@@ -5,8 +5,8 @@ import { byId, el, show } from '../lib/dom.ts';
 import { type PlacePayload, type PublishedHunt, isPublishedHunt, unlockPlace } from '../lib/hunt.ts';
 import { PREVIEW_KEY } from '../lib/keys.ts';
 import type { HuntMap, LngLat } from '../lib/map.ts';
+import { MARK_SVG } from '../lib/mark.ts';
 import { type Progress, clearProgress, loadProgress, newProgress, saveProgress } from '../lib/progress.ts';
-import { SEAL_SVG } from '../lib/seal.ts';
 
 const isPreview = new URLSearchParams(location.search).has('preview');
 
@@ -31,7 +31,6 @@ const ui = {
   finale: byId('finale'),
   mapSection: byId('map-section'),
   mapContainer: byId('map'),
-  mapCount: byId('map-count'),
   locate: byId<HTMLButtonElement>('locate'),
   locateLabel: byId('locate-label'),
   locateMessage: byId('locate-message'),
@@ -47,7 +46,7 @@ const ui = {
   startOver: byId<HTMLButtonElement>('start-over'),
 };
 
-for (const id of ['place-seal', 'done-seal']) byId(id).innerHTML = SEAL_SVG;
+byId('done-seal').innerHTML = MARK_SVG;
 
 let hunt: PublishedHunt;
 let progress: Progress;
@@ -85,7 +84,7 @@ async function boot(): Promise<void> {
     ui.errorText.textContent =
       isPreview && error instanceof Error && error.message.startsWith('No preview')
         ? error.message
-        : 'Check your internet connection, then try again.';
+        : 'Zkontroluj připojení k internetu a zkus to znovu.';
     show(ui.loading, false);
     show(ui.error, true);
     return;
@@ -119,7 +118,7 @@ function render(): void {
   ui.startIntro.textContent = hunt.intro;
 
   if (place) {
-    ui.placeProgress.textContent = `Place ${found} of ${total}`;
+    ui.placeProgress.textContent = `Místo ${found} z ${total}`;
     ui.dots.replaceChildren(
       ...Array.from({ length: total }, (_, i) =>
         el('span', { class: `dot${i < found - 1 ? ' dot--done' : ''}${i === found - 1 ? ' dot--current' : ''}` }),
@@ -131,14 +130,16 @@ function render(): void {
     ui.directions.href = directionsUrl(place);
   }
 
-  ui.finale.textContent = progress.unlocked[total - 1]?.finale || 'Your gift is right here.';
+  ui.finale.textContent = progress.unlocked[total - 1]?.finale || 'Tvůj dárek je přímo tady.';
 
   const asking = !progress.finished && found < total;
   show(ui.form, asking);
   if (asking) {
     ui.answerLabel.textContent =
-      found === 0 ? 'Solve the riddle on your card, then type the answer.' : 'Solved the riddle waiting here? Type the answer.';
-    ui.unlock.textContent = checking ? 'Checking…' : found === 0 ? 'Unlock the first place' : 'Unlock the next place';
+      found === 0
+        ? 'Vyřeš hádanku na své kartičce a napiš odpověď.'
+        : 'Vyřešila jsi hádanku, která tu na tebe čekala? Napiš odpověď.';
+    ui.unlock.textContent = checking ? 'Ověřuji…' : found === 0 ? 'Odemknout první místo' : 'Odemknout další místo';
     ui.unlock.disabled = checking;
     const hintText = found === 0 ? hunt.startHint : (place?.nextHint ?? '');
     ui.hint.textContent = hintText;
@@ -159,13 +160,17 @@ let mapLib: Promise<MapLib> | null = null;
 const loadMapLib = (): Promise<MapLib> => (mapLib ??= import('../lib/map.ts'));
 
 function renderMap(): void {
-  ui.mapCount.textContent = `${progress.unlocked.length} of ${hunt.count} unlocked`;
   loadMapLib()
     .then(drawMap)
     .catch((error: unknown) => {
       console.error('Map failed to load', error);
-      ui.locateMessage.textContent = "The map didn't load. Directions still work.";
+      ui.locateMessage.textContent = 'Mapa se nenačetla. Tlačítko Navigovat pořád funguje.';
     });
+}
+
+/** Room kept around the pins when framing; a fixed 56px would leave a zoomed-in phone almost no map. */
+function mapPadding(): number {
+  return Math.max(24, Math.min(56, Math.round(ui.mapContainer.clientWidth * 0.15)));
 }
 
 function drawMap({ addPin, createMap, frame, pinElement, setRoute }: MapLib): void {
@@ -182,13 +187,13 @@ function drawMap({ addPin, createMap, frame, pinElement, setRoute }: MapLib): vo
     const variant = isLastPlace ? 'gift' : isCurrent ? 'current' : 'default';
     const element = pinElement(String(i + 1), variant, isCurrent ? 'large' : 'small');
     element.setAttribute('role', 'img');
-    element.setAttribute('aria-label', `Place ${i + 1}: ${place.name}`);
+    element.setAttribute('aria-label', `Místo ${i + 1}: ${place.name}`);
     return addPin(map, [place.lng, place.lat], element);
   });
 
   void ready.then(() => {
     setRoute(map, points);
-    frame(map, progress.finished ? points : points.slice(-2), 56);
+    frame(map, progress.finished ? points : points.slice(-2), mapPadding());
   });
 }
 
@@ -197,7 +202,7 @@ async function onSubmit(event: SubmitEvent): Promise<void> {
   if (checking) return;
   const value = ui.answer.value;
   if (value.trim() === '') {
-    showAnswerError('Type the answer first.');
+    showAnswerError('Nejdřív napiš odpověď.');
     return;
   }
   checking = true;
@@ -211,7 +216,7 @@ async function onSubmit(event: SubmitEvent): Promise<void> {
   checking = false;
   if (!unlocked) {
     render();
-    showAnswerError("That's not the answer. Read the riddle again, or open the hint.");
+    showAnswerError('To není ono. Přečti si hádanku znovu, nebo otevři nápovědu.');
     return;
   }
   progress = { ...progress, unlocked: [...progress.unlocked, unlocked] };
@@ -259,14 +264,14 @@ function onFoundGift(): void {
 function onStartOver(): void {
   if (Date.now() > resetArmedUntil) {
     resetArmedUntil = Date.now() + 4000;
-    ui.startOver.textContent = 'Tap again to start over';
+    ui.startOver.textContent = 'Klepni ještě jednou a začneš od začátku';
     setTimeout(() => {
-      if (Date.now() >= resetArmedUntil) ui.startOver.textContent = 'Start over';
+      if (Date.now() >= resetArmedUntil) ui.startOver.textContent = 'Začít znovu';
     }, 4100);
     return;
   }
   resetArmedUntil = 0;
-  ui.startOver.textContent = 'Start over';
+  ui.startOver.textContent = 'Začít znovu';
   clearProgress(hunt.id);
   progress = newProgress(hunt.id);
   hintOpen = false;
@@ -282,7 +287,7 @@ function stopLocating(): void {
   youMarker?.remove();
   youMarker = null;
   ui.locate.setAttribute('aria-pressed', 'false');
-  ui.locateLabel.textContent = 'Show me';
+  ui.locateLabel.textContent = 'Kde jsem';
 }
 
 function onLocate(): void {
@@ -296,28 +301,28 @@ function startLocating({ addPin, frame }: MapLib): void {
     return;
   }
   if (!('geolocation' in navigator) || !huntMap) {
-    ui.locateMessage.textContent = "This phone can't share its location. Directions still work.";
+    ui.locateMessage.textContent = 'Tenhle telefon neumí sdílet polohu. Tlačítko Navigovat pořád funguje.';
     return;
   }
   const { map } = huntMap;
   ui.locate.setAttribute('aria-pressed', 'true');
-  ui.locateLabel.textContent = 'Finding you…';
+  ui.locateLabel.textContent = 'Hledám tě…';
   let framed = false;
   watchId = navigator.geolocation.watchPosition(
     (position) => {
       const at: LngLat = [position.coords.longitude, position.coords.latitude];
       if (!youMarker) {
-        const dot = el('div', { class: 'you-dot', attrs: { role: 'img', 'aria-label': 'You are here' } });
-        youMarker = addPin(map, at, dot, { anchor: 'center' });
+        const dot = el('div', { class: 'you-dot', attrs: { role: 'img', 'aria-label': 'Tady jsi' } });
+        youMarker = addPin(map, at, dot);
       } else {
         youMarker.setLngLat(at);
       }
-      ui.locateLabel.textContent = 'Hide me';
+      ui.locateLabel.textContent = 'Skrýt polohu';
       ui.locateMessage.textContent = '';
       const place = currentPlace();
       if (!framed && place) {
         framed = true;
-        frame(map, [at, [place.lng, place.lat]], 56);
+        frame(map, [at, [place.lng, place.lat]], mapPadding());
       }
     },
     (error) => {
@@ -325,8 +330,8 @@ function startLocating({ addPin, frame }: MapLib): void {
       stopLocating();
       ui.locateMessage.textContent =
         error.code === error.PERMISSION_DENIED
-          ? 'Location is off for this page. You can turn it on in your browser settings, or use Directions.'
-          : "Couldn't find your location. Try again outside, or use Directions.";
+          ? 'Poloha je pro tuhle stránku vypnutá. Zapni ji v nastavení prohlížeče, nebo použij Navigovat.'
+          : 'Polohu se nepodařilo zjistit. Zkus to venku, nebo použij Navigovat.';
     },
     { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
   );

@@ -1,6 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { type GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { MARK_SVG } from './mark.ts';
 
 // MapLibre finds its worker next to its own file, which bundling breaks. Point it at the copied asset.
 setWorkerUrl(workerUrl);
@@ -10,31 +11,69 @@ export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 export type LngLat = [number, number];
 
-/** Repaints the grey Positron style in the app's blush palette. */
-const FILL_COLORS: Record<string, string> = {
-  park: '#DCEAD3',
-  landcover_wood: '#D5E6CC',
-  water: '#CDE1EC',
-  landuse_residential: '#F2E7E2',
-  building: '#EEE0DA',
-  road_area_pier: '#F7EFEB',
-};
-const LINE_COLORS: Record<string, string> = {
-  waterway: '#CDE1EC',
-  road_pier: '#F7EFEB',
-  highway_major_casing: '#EAD7D0',
-  highway_motorway_casing: '#EAD7D0',
-  highway_minor: '#FFFFFF',
-  highway_path: '#FFFFFF',
+/** Paper, ink and faded-wash colours that repaint the grey Positron style as an old map. */
+const LAND = '#E3CC9C';
+const ROAD = '#F2E6C9';
+const ROAD_EDGE = '#C4A774';
+const RAIL = '#A88F66';
+const LABEL = '#4A331D';
+const LABEL_HALO = 'rgba(236, 220, 186, 0.9)';
+const WATER_LABEL = '#2F4743';
+
+type ColorProperty = 'background-color' | 'fill-color' | 'fill-outline-color' | 'line-color' | 'text-color' | 'text-halo-color';
+type Paint = Partial<Record<ColorProperty, string>>;
+
+/** Per-layer paint overrides, keyed by Positron layer id. Other text layers get the label colours. */
+const SEPIA: Record<string, Paint> = {
+  background: { 'background-color': LAND },
+  park: { 'fill-color': '#D4CB93' },
+  landcover_wood: { 'fill-color': '#CBC28A' },
+  landcover_ice_shelf: { 'fill-color': '#EFE3C8' },
+  landcover_glacier: { 'fill-color': '#EFE3C8' },
+  water: { 'fill-color': '#B5BCA0' },
+  waterway: { 'line-color': '#A9B195' },
+  landuse_residential: { 'fill-color': '#DEC694' },
+  building: { 'fill-color': '#D4B987', 'fill-outline-color': '#C2A472' },
+  road_area_pier: { 'fill-color': LAND },
+  road_pier: { 'line-color': LAND },
+  'aeroway-area': { 'fill-color': '#E8D5AE' },
+  'aeroway-taxiway': { 'line-color': ROAD },
+  'aeroway-runway-casing': { 'line-color': ROAD_EDGE },
+  'aeroway-runway': { 'line-color': ROAD },
+  tunnel_motorway_casing: { 'line-color': '#CDB282' },
+  tunnel_motorway_inner: { 'line-color': '#EADBB6' },
+  highway_path: { 'line-color': '#EADBB8' },
+  highway_minor: { 'line-color': ROAD },
+  highway_major_casing: { 'line-color': ROAD_EDGE },
+  highway_major_inner: { 'line-color': ROAD },
+  highway_major_subtle: { 'line-color': 'rgba(196, 167, 116, 0.6)' },
+  highway_motorway_casing: { 'line-color': ROAD_EDGE },
+  highway_motorway_inner: { 'line-color': ROAD },
+  highway_motorway_subtle: { 'line-color': 'rgba(196, 167, 116, 0.5)' },
+  highway_motorway_bridge_casing: { 'line-color': ROAD_EDGE },
+  highway_motorway_bridge_inner: { 'line-color': ROAD },
+  railway_transit: { 'line-color': RAIL },
+  railway_transit_dashline: { 'line-color': ROAD },
+  railway_service: { 'line-color': RAIL },
+  railway_service_dashline: { 'line-color': ROAD },
+  railway: { 'line-color': RAIL },
+  railway_dashline: { 'line-color': ROAD },
+  boundary_2: { 'line-color': '#9C7F57' },
+  boundary_3: { 'line-color': '#9C7F57' },
+  boundary_disputed: { 'line-color': '#9C7F57' },
+  waterway_line_label: { 'text-color': WATER_LABEL, 'text-halo-color': LABEL_HALO },
+  water_name_point_label: { 'text-color': WATER_LABEL, 'text-halo-color': LABEL_HALO },
+  water_name_line_label: { 'text-color': WATER_LABEL, 'text-halo-color': LABEL_HALO },
 };
 
 function tintStyle(map: MapLibreMap): void {
   for (const layer of map.getStyle().layers ?? []) {
-    if (layer.type === 'background') map.setPaintProperty(layer.id, 'background-color', '#F7EFEB');
-    else if (layer.type === 'fill' && FILL_COLORS[layer.id]) map.setPaintProperty(layer.id, 'fill-color', FILL_COLORS[layer.id]);
-    else if (layer.type === 'line' && LINE_COLORS[layer.id]) map.setPaintProperty(layer.id, 'line-color', LINE_COLORS[layer.id]);
-    else if (layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined) {
-      map.setPaintProperty(layer.id, 'text-color', '#7A5562');
+    let paint = SEPIA[layer.id];
+    if (!paint && layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined) {
+      paint = { 'text-color': LABEL, 'text-halo-color': LABEL_HALO };
+    }
+    for (const [property, value] of Object.entries(paint ?? {}) as [ColorProperty, string][]) {
+      map.setPaintProperty(layer.id, property, value);
     }
   }
 }
@@ -83,31 +122,19 @@ export function createMap(container: HTMLElement, center: LngLat, zoom: number):
 
 export type PinVariant = 'default' | 'current' | 'gift';
 
-const HEART_PATH = 'M12 20s-7-4.4-7-9.4A3.9 3.9 0 0 1 12 8.3a3.9 3.9 0 0 1 7 2.3c0 5-7 9.4-7 9.4z';
+/** The current place: a red X with a paper outline so it reads on any part of the map. */
+const X_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+  <path d="M9 9l22 22M31 9 9 31" stroke="#F5EBD3" stroke-width="12" stroke-linecap="round"/>
+  <path d="M9 9l22 22M31 9 9 31" stroke="#8E2A1E" stroke-width="7" stroke-linecap="round"/>
+</svg>`;
 
-/** A teardrop pin with a number (or a heart for the gift). */
+/** A place marker: an inked number for found places, a red X for the current one, the seal for the gift. */
 export function pinElement(label: string, variant: PinVariant, size: 'small' | 'large' = 'large'): HTMLElement {
   const pin = document.createElement('div');
   pin.className = `pin pin--${variant} pin--${size}`;
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 40 50');
-  svg.setAttribute('aria-hidden', 'true');
-  const drop = document.createElementNS(ns, 'path');
-  drop.setAttribute('d', 'M20 48S37 30.5 37 19A17 17 0 0 0 3 19C3 30.5 20 48 20 48Z');
-  drop.setAttribute('class', 'pin__drop');
-  svg.append(drop);
-  pin.append(svg);
-  if (variant === 'gift') {
-    const heart = document.createElementNS(ns, 'svg');
-    heart.setAttribute('viewBox', '0 0 24 24');
-    heart.setAttribute('class', 'pin__heart');
-    heart.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', HEART_PATH);
-    heart.append(path);
-    pin.append(heart);
-  } else {
+  if (variant === 'current') pin.innerHTML = X_SVG;
+  else if (variant === 'gift') pin.innerHTML = MARK_SVG;
+  else {
     const text = document.createElement('span');
     text.className = 'pin__label';
     text.textContent = label;
@@ -120,16 +147,16 @@ export function addPin(
   map: MapLibreMap,
   at: LngLat,
   element: HTMLElement,
-  options: { draggable?: boolean; anchor?: 'bottom' | 'center' } = {},
+  options: { draggable?: boolean } = {},
 ): Marker {
-  return new Marker({ element, anchor: options.anchor ?? 'bottom', draggable: options.draggable ?? false })
+  return new Marker({ element, anchor: 'center', draggable: options.draggable ?? false })
     .setLngLat(at)
     .addTo(map);
 }
 
 const ROUTE_SOURCE = 'route';
 
-/** Draws (or updates) the dotted line through the places. */
+/** Draws (or updates) the dotted ink trail through the places. */
 export function setRoute(map: MapLibreMap, points: LngLat[]): void {
   const data = {
     type: 'Feature' as const,
@@ -147,7 +174,7 @@ export function setRoute(map: MapLibreMap, points: LngLat[]): void {
     type: 'line',
     source: ROUTE_SOURCE,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#C42D5E', 'line-width': 3.5, 'line-dasharray': [0.1, 2.4] },
+    paint: { 'line-color': '#2E1F12', 'line-width': 3.5, 'line-dasharray': [0.1, 2.4] },
   });
 }
 

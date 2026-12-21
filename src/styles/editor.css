@@ -24,6 +24,12 @@
   width: 2.75rem;
   height: 2.75rem;
   flex: none;
+  filter: drop-shadow(0 2px 2px rgb(60 35 10 / 0.3));
+}
+.topbar__seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .topbar h1 {
   font-family: var(--font-display);
@@ -141,12 +147,12 @@
   align-items: center;
   gap: 0.375rem;
   min-height: 2.75rem;
-  padding: 0 var(--s4);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-weight: 600;
+  padding: 0 var(--s3);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-button);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
   font-size: 0.9375rem;
   cursor: pointer;
   white-space: nowrap;
@@ -157,10 +163,10 @@
 }
 .chip[aria-pressed='true'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 .chip:active {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(1px);
 }
 
 .icon-button {
@@ -171,7 +177,7 @@
   height: 2.75rem;
   flex: none;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--r-button);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -185,7 +191,8 @@
   cursor: default;
 }
 .icon-button:active:not(:disabled) {
-  transform: scale(0.94);
+  transform: translateY(1px);
+  background: var(--bg);
 }
 @media (hover: hover) {
   .icon-button:hover:not(:disabled) {
@@ -226,7 +233,7 @@
   left: calc(0.5rem + 1.125rem - 1px);
   top: 2.6rem;
   bottom: -0.75rem;
-  border-left: 2px dotted var(--line-strong);
+  border-left: 2px dotted var(--muted);
 }
 .route__select {
   flex: 1;
@@ -237,13 +244,13 @@
   min-height: 3.5rem;
   padding: 0.375rem 0.5rem;
   border: 0;
-  border-radius: 1rem;
+  border-radius: var(--r-card);
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 .route__item.is-selected .route__select {
-  background: var(--accent-soft);
+  background: var(--bg);
 }
 .route__num {
   position: relative;
@@ -254,15 +261,32 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  border: 1.5px solid var(--ink);
+  background: #ebd9b2;
+  color: var(--ink);
   font-weight: 700;
   font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .route__item.is-selected .route__num {
-  background: var(--accent);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-accent);
+}
+/* The last place shows the seal, as on the map. */
+.route__num--gift,
+.route__item.is-selected .route__num--gift {
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 1px 1px rgb(60 35 10 / 0.3));
+}
+.route__num--gift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.route__item.is-selected .route__num--gift {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
 .route__text {
   flex: 1;
@@ -295,8 +319,9 @@
   width: 6rem;
   height: 6rem;
   padding: 0.25rem;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-field);
+  background: var(--surface);
 }
 .qr svg {
   display: block;
@@ -310,8 +335,8 @@
 .problems {
   padding: var(--s4);
   border-radius: var(--r-panel);
-  background: #fdeeee;
-  color: #7a1c16;
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+  color: var(--error);
 }
 .problems h2 {
   font-size: var(--text-base);
@@ -350,13 +375,12 @@
 .search__input {
   flex: 1;
   min-width: 0;
-  border-radius: var(--r-pill);
-  padding-inline: 1.125rem;
-  box-shadow: 0 6px 16px rgb(59 20 36 / 0.12);
+  box-shadow: 0 6px 16px rgb(60 35 10 / 0.14);
 }
 .search__button {
-  min-height: 2.875rem;
-  box-shadow: 0 6px 16px rgb(59 20 36 / 0.12);
+  min-height: 3rem;
+  background: var(--surface);
+  box-shadow: 0 6px 16px rgb(60 35 10 / 0.14);
 }
 .search__results {
   position: absolute;
@@ -366,7 +390,8 @@
   margin: 0;
   padding: var(--s2);
   list-style: none;
-  border-radius: 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-panel);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   max-height: 22rem;
@@ -383,7 +408,7 @@
   min-height: 2.75rem;
   padding: var(--s2) var(--s3);
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--r-field);
   background: none;
   text-align: left;
   font-size: 0.9375rem;
@@ -407,9 +432,9 @@
   z-index: 3;
   transform: translateX(-50%);
   padding: var(--s3) var(--s5);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-button);
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
@@ -425,6 +450,7 @@
 }
 .card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
@@ -444,9 +470,9 @@
 }
 .delete-confirm {
   padding: var(--s2) var(--s3);
-  border-radius: 0.75rem;
-  background: #fdeeee;
-  color: #7a1c16;
+  border-radius: var(--r-field);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+  color: var(--error);
   font-size: 0.9375rem;
 }
 
@@ -459,17 +485,24 @@
   width: max-content;
   max-width: calc(100% - 2rem);
   padding: var(--s3) var(--s5);
-  border-radius: 1.25rem;
+  border-radius: var(--r-panel);
   background: var(--ink);
-  color: #fff;
-  box-shadow: 0 12px 30px rgb(59 20 36 / 0.3);
+  color: var(--on-accent);
+  box-shadow: 0 12px 30px rgb(46 31 18 / 0.3);
   line-height: 1.4;
 }
 
-/* Phones: map and the selected place first, route list under them. */
+/* Phones: map and the selected place first, route list under them.
+   The two top actions share the full width instead of stacking at odd widths. */
 @media (max-width: 59.99rem) {
   .mapzone {
     order: -1;
+  }
+  .topbar__actions {
+    width: 100%;
+  }
+  .topbar__actions .btn {
+    flex: 1 1 auto;
   }
 }
 
@@ -507,7 +540,7 @@
   }
   .search {
     width: min(26rem, calc(100% - 27rem));
-    min-width: 16rem;
+    min-width: min(16rem, calc(100% - 2rem));
   }
 }
 
@@ -521,7 +554,10 @@
     margin: 0;
   }
   body {
-    background: #fff;
+    background: #fff none;
+  }
+  body::before {
+    display: none;
   }
   .editor,
   .toast {
@@ -548,14 +584,18 @@
     justify-content: center;
     gap: 4mm;
     padding: 10mm;
-    border: 0.2mm dashed #d8c3ca;
+    border: 0.2mm dashed #b89c6c;
+    background: #f3e6c8;
     text-align: center;
-    color: #3b1424;
+    color: #2e1f12;
     break-inside: avoid;
+    /* Keep the papyrus tint: browsers drop backgrounds when printing otherwise. */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   .pcard__seal {
-    width: 14mm;
-    height: 14mm;
+    width: 16mm;
+    height: 16mm;
   }
   .pcard__seal svg,
   .pcard__qr svg {
@@ -574,9 +614,9 @@
     height: 42mm;
   }
   .pcard__label {
-    font-size: 9pt;
+    font-size: 10pt;
     font-weight: 700;
-    color: #9e1f49;
+    color: #8e2a1e;
   }
   .pcard__riddle {
     font-family: var(--font-display);
@@ -588,11 +628,11 @@
   }
   .pcard__small {
     font-size: 9pt;
-    color: #6e4957;
+    color: #5e4026;
   }
   .pcard__footer {
     margin-top: 4mm;
     font-size: 8pt;
-    color: #8a6472;
+    color: #73532f;
   }
 }

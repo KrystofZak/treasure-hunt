@@ -1,32 +1,58 @@
-@import '@fontsource/instrument-serif/400.css';
-@import '@fontsource-variable/figtree/index.css';
+/* Each file declares every subset with a unicode-range, so browsers fetch only
+   latin + latin-ext (which holds the Czech letters) for Czech text. */
+@import '@fontsource/fondamento/400.css';
+@import '@fontsource/fondamento/400-italic.css';
+@import '@fontsource/alegreya-sans/400.css';
+@import '@fontsource/alegreya-sans/500.css';
+@import '@fontsource/alegreya-sans/700.css';
+
+/* Fondamento only has old-style figures, where 1 looks like a dotless i.
+   Display text borrows Alegreya Sans digits through this digits-only face. */
+@font-face {
+  font-family: 'Display Figures';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0030-0039;
+}
 
 :root {
-  /* Palette: blush ground, wine ink, one raspberry accent. */
-  --bg: #fbf4f1;
-  --surface: #ffffff;
-  --ink: #3b1424;
-  --muted: #6e4957;
-  --subtle: #8a6472;
-  --accent: #c42d5e;
-  --accent-strong: #9e1f49;
-  --accent-soft: #fbedf1;
-  --line: #f0dfd9;
-  --line-strong: #e2c6ce;
-  --field: #b48f9b;
-  --error: #b3261e;
-  --map-land: #f3e8e3;
+  /* Palette: papyrus ground, sepia ink, one wax-red accent.
+     Contrast on --bg: ink 11:1, muted 6.5:1, accent 5.8:1. */
+  --bg: #e8d5ae;
+  --surface: #f5ebd3;
+  --ink: #2e1f12;
+  --muted: #5e4026;
+  --subtle: #73532f;
+  --accent: #8e2a1e;
+  --accent-strong: #6e1f15;
+  --on-accent: #f8eedb;
+  --line: #d6bf92;
+  --line-strong: #b89c6c;
+  --field: #6b4a2b;
+  --error: #9f1d14;
+  --map-land: #e3cc9c;
 
-  /* Type */
-  --font-ui: 'Figtree Variable', system-ui, sans-serif;
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.0625rem;
-  --text-lg: 1.25rem;
+  /* Papyrus: crossed fibres, plus a light top and darker corners.
+     The corners stay light enough for --muted text (4.5:1 or better). */
+  --paper-fibres:
+    repeating-linear-gradient(0deg, rgb(120 85 40 / 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(120 85 40 / 0.04) 0 1px, transparent 1px 6px);
+  --paper-light:
+    radial-gradient(ellipse at 30% 15%, rgb(255 246 220 / 0.55), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgb(110 70 25 / 0.2) 100%);
+
+  /* Type. Alegreya Sans runs small, so the base is 17px. */
+  --font-ui: 'Alegreya Sans', system-ui, sans-serif;
+  --font-display: 'Display Figures', 'Fondamento', Georgia, serif;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.3125rem;
   --text-xl: 1.75rem;
-  --text-2xl: 2.25rem;
-  --text-3xl: 2.875rem;
+  --text-2xl: 2.5rem;
+  --text-3xl: 3rem;
 
   /* Spacing scale (4px steps) */
   --s1: 0.25rem;
@@ -38,14 +64,15 @@
   --s8: 2rem;
   --s12: 3rem;
 
-  /* Radii */
-  --r-field: 0.875rem;
-  --r-card: 1.75rem;
-  --r-panel: 1.5rem;
-  --r-pill: 999px;
+  /* Radii: small and square-ish, like cut paper. */
+  --r-field: 0.375rem;
+  --r-button: 0.375rem;
+  --r-card: 0.5rem;
+  --r-panel: 0.5rem;
 
-  --shadow-card: 0 18px 40px rgb(59 20 36 / 0.1), 0 2px 6px rgb(59 20 36 / 0.05);
-  --shadow-button: 0 8px 20px rgb(196 45 94 / 0.24);
+  --shadow-card: 0 10px 24px rgb(60 35 10 / 0.16), 0 2px 4px rgb(60 35 10 / 0.08);
+  /* A pressed-wax edge under the primary button. */
+  --shadow-button: inset 0 -3px 0 rgb(0 0 0 / 0.22);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -61,16 +88,27 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--paper-fibres);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--text-base);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+/* Fixed to the viewport so the light and corners don't stretch with long pages.
+   z-index -1 paints it above the page background and below the content. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--paper-light);
+}
 
 ::selection {
-  background: #f6d3de;
+  background: rgb(142 42 30 / 0.22);
 }
 
 h1,
@@ -117,9 +155,9 @@ a {
   gap: var(--s2);
   min-height: 3rem;
   padding: 0 var(--s5);
-  border-radius: var(--r-pill);
-  border: 1px solid transparent;
-  font-weight: 600;
+  border-radius: var(--r-button);
+  border: 1.5px solid transparent;
+  font-weight: 700;
   font-size: var(--text-base);
   text-decoration: none;
   cursor: pointer;
@@ -142,44 +180,55 @@ a {
 }
 .btn--primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: var(--shadow-button);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-md);
+}
+.btn--primary:active:not(:disabled) {
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.22);
 }
 .btn--secondary {
-  background: var(--surface);
+  background: rgb(255 248 230 / 0.45);
   color: var(--ink);
-  border-color: var(--line-strong);
+  border-color: var(--ink);
 }
 .btn--quiet {
   min-height: 2.75rem;
   background: none;
-  color: var(--accent-strong);
+  color: var(--muted);
   padding: 0 var(--s3);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .btn--block {
   width: 100%;
   min-height: 3.5rem;
   font-size: var(--text-md);
 }
+.btn--primary.btn--block {
+  font-size: var(--text-lg);
+}
 @media (hover: hover) {
   .btn--primary:hover:not(:disabled) {
     background: var(--accent-strong);
   }
   .btn--secondary:hover:not(:disabled) {
-    background: var(--accent-soft);
+    background: var(--surface);
   }
   .btn--quiet:hover:not(:disabled) {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    color: var(--ink);
   }
 }
 
 .field {
   width: 100%;
-  min-height: 2.875rem;
+  min-height: 3rem;
   padding: 0.625rem 0.875rem;
   border-radius: var(--r-field);
-  border: 1px solid var(--field);
+  border: 1.5px solid var(--field);
   background: var(--surface);
   font-size: var(--text-base);
 }
@@ -191,62 +240,55 @@ textarea.field {
   color: var(--subtle);
 }
 
-.seal svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Map pins */
+/* Map pins: inked numbers on paper for found places, a red X for the current one,
+   the wax seal for the gift. All are centred on their place. */
 .pin {
-  position: relative;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-}
-.pin--large {
-  width: 40px;
-  height: 50px;
-}
-.pin--small {
-  width: 30px;
-  height: 38px;
+  filter: drop-shadow(0 2px 2px rgb(60 35 10 / 0.35));
 }
 .pin svg {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 4px 5px rgb(59 20 36 / 0.28));
 }
-.pin__drop {
-  fill: var(--accent);
-  stroke: #fff;
-  stroke-width: 2.5;
+.pin--default {
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #ebd9b2;
+  color: var(--ink);
 }
-.pin--current .pin__drop,
-.pin--selected .pin__drop {
-  fill: var(--ink);
+.pin--default.pin--small {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.pin--current {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.pin--gift {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 .pin__label {
-  position: absolute;
-  inset: 0 0 auto;
-  padding-top: 18%;
-  text-align: center;
-  color: #fff;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .pin--small .pin__label {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
-.pin__heart {
-  inset: 16% 27% auto !important;
-  width: 46% !important;
-  height: auto !important;
-  filter: none !important;
-  fill: #fff;
+.pin--selected.pin--default {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+.pin--selected.pin--gift {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 
 .maplibregl-map {
@@ -255,13 +297,19 @@ textarea.field {
 .maplibregl-ctrl-attrib {
   font-size: 0.75rem;
 }
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: var(--surface);
+  color: var(--ink);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

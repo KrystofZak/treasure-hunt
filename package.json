@@ -12,8 +12,8 @@
     "demo-hunt": "node scripts/make-demo-hunt.ts"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/fondamento": "^5.3.1",
     "maplibre-gl": "^6.21.0",
     "uqr": "^0.1.3"
   },

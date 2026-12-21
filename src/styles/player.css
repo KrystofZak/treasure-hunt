@@ -6,29 +6,50 @@
   padding: max(var(--s6), env(safe-area-inset-top)) var(--s5) max(var(--s8), env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: var(--s6);
+  gap: var(--s5);
+}
+
+/* The map sits between the progress row and the place name on the place screen,
+   and under the title on the gift screen. The place section's children join the
+   page's flex column, and `order` places them around the one shared map. */
+.place {
+  display: contents;
+}
+.preview-banner {
+  order: -2;
+}
+.progress-row {
+  order: -1;
+}
+.place-card,
+.answer,
+.found-gift,
+.footer {
+  order: 1;
 }
 
 .preview-banner {
   align-self: center;
   padding: var(--s2) var(--s4);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-button);
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
   font-size: var(--text-sm);
   text-align: center;
 }
 
+/* Headings shrink a little on very narrow (or zoomed-in) screens so Czech words fit whole. */
 .display {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--text-3xl);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  font-size: clamp(var(--text-xl), 12.5vw, var(--text-3xl));
+  line-height: 1.05;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .display--xl {
-  font-size: 3.25rem;
+  font-size: clamp(var(--text-2xl), 14.5vw, 3.5rem);
   line-height: 1;
 }
 
@@ -48,19 +69,23 @@
 }
 .skeleton {
   border-radius: var(--r-field);
-  background: linear-gradient(90deg, #f3e6e1 0%, #f9efeb 50%, #f3e6e1 100%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bg), var(--muted) 14%) 0%,
+    var(--surface) 50%,
+    color-mix(in srgb, var(--bg), var(--muted) 14%) 100%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
 .skeleton--art {
   align-self: center;
-  width: 13.75rem;
-  height: 10.5rem;
-  border-radius: var(--r-panel);
+  width: 15rem;
+  height: 10rem;
   margin-bottom: var(--s4);
 }
 .skeleton--title {
-  height: 5.5rem;
+  height: 6rem;
   width: 85%;
 }
 .skeleton--text {
@@ -89,114 +114,103 @@
   gap: var(--s4);
   padding-top: var(--s2);
 }
-.envelope {
+.start-map {
   align-self: center;
-  width: 13.75rem;
+  width: 15rem;
+  max-width: 100%;
   height: auto;
-  margin-bottom: var(--s3);
-  filter: drop-shadow(0 18px 28px rgb(59 20 36 / 0.14));
+  margin-bottom: var(--s2);
+  filter: drop-shadow(0 8px 10px rgb(80 50 20 / 0.25));
 }
 
-/* Place */
-.place {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s6);
-}
+/* Progress: found places are ink dots, the current one is the red X. */
+/* On very narrow or zoomed screens the dots drop under the label. */
 .progress-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s3);
+  gap: var(--s2) var(--s3);
 }
 .progress-label {
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .dots {
   display: flex;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
 }
 .dot {
-  width: 7px;
-  height: 8px;
-  border-radius: 4px;
-  background: #e8d2cb;
-  transition: width 0.3s var(--ease-out);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.3px dashed var(--subtle);
 }
 .dot--done {
-  background: var(--accent);
-}
-.dot--current {
-  width: 18px;
+  border: 0;
   background: var(--ink);
 }
-
-.place-card {
+.dot--current {
   position: relative;
-  margin-top: var(--s8);
-  padding: 2.75rem var(--s5) var(--s5);
-  border-radius: var(--r-card);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s3);
-  text-align: center;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
 }
-.place-card__seal {
+.dot--current::before,
+.dot--current::after {
+  content: '';
   position: absolute;
   left: 50%;
-  top: -1.875rem;
-  width: 3.75rem;
-  height: 3.75rem;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 6px 10px rgb(158 31 73 / 0.3));
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin: -8px 0 0 -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.dot--current::after {
+  transform: rotate(-45deg);
+}
+
+/* Place: written straight on the papyrus, no card around it. */
+.place-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
 }
 .place-card__name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--text-2xl);
+  font-size: clamp(var(--text-xl), 10.3vw, var(--text-2xl));
   line-height: 1.08;
   text-wrap: balance;
+  /* Hyphenate where the browser knows Czech; otherwise still break a word too long for the screen. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  align-self: stretch;
   outline: none;
 }
 .place-card__note {
+  font-size: var(--text-md);
   color: var(--muted);
   text-wrap: pretty;
 }
 .place-card .btn {
-  margin-top: var(--s1);
+  margin-top: var(--s2);
 }
 
-/* One authored moment: a newly unlocked place slides in and its seal is stamped. */
+/* One authored moment: a newly unlocked place, or the gift screen, slides in. */
 .is-entering {
   animation: card-in 0.55s var(--ease-out);
-}
-.is-entering .place-card__seal,
-.is-entering .done__seal {
-  animation: stamp 0.5s var(--ease-out) 0.12s both;
 }
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.98);
-  }
-}
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) scale(1.7) rotate(-14deg);
-  }
-}
-.done.is-entering .done__seal {
-  animation-name: stamp-plain;
-}
-@keyframes stamp-plain {
-  from {
-    opacity: 0;
-    transform: scale(1.7) rotate(-14deg);
+    transform: translateY(18px);
   }
 }
 
@@ -204,53 +218,98 @@
 .done {
   display: flex;
   flex-direction: column;
-  gap: var(--s4);
+  gap: var(--s3);
   padding-top: var(--s3);
-}
-.done__seal {
-  width: 4rem;
-  height: 4rem;
-}
-.done__message {
-  font-family: var(--font-display);
-  font-size: 1.625rem;
-  line-height: 1.3;
-  text-wrap: pretty;
 }
 .done .display {
   outline: none;
 }
+.done__seal {
+  width: 4.5rem;
+  height: 4.5rem;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 3px 3px rgb(60 35 10 / 0.35));
+}
+.done__seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The seal is pressed on as the gift screen arrives. */
+.done.is-entering .done__seal {
+  animation: stamp 0.5s 0.3s var(--ease-out) both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-20deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-6deg);
+  }
+}
+.done__message {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.375rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
 
-/* Map */
+/* Map: a torn scrap of paper. The same outline clips the map and the offset
+   shadow under it; a static shadow layer keeps map panning cheap. */
 .map-section {
   display: flex;
   flex-direction: column;
   gap: var(--s3);
 }
-.map-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+.map-paper {
+  --torn: polygon(
+    0% 1.6%, 5% 0%, 12% 1.2%, 20% 0.2%, 29% 1.4%, 38% 0%, 49% 1.1%, 58% 0.1%, 67% 1.5%, 77% 0.2%, 86% 1.3%,
+    94% 0%, 100% 1%, 98.9% 10%, 100% 21%, 99% 33%, 100% 45%, 98.8% 57%, 100% 69%, 99.1% 81%, 100% 92%,
+    98.7% 100%, 89% 98.8%, 80% 100%, 70% 98.6%, 60% 100%, 49% 98.9%, 38% 100%, 27% 98.5%, 16% 100%, 7% 98.8%,
+    0% 100%, 1.1% 89%, 0% 77%, 1.3% 65%, 0% 53%, 1% 41%, 0% 29%, 1.2% 17%
+  );
+  position: relative;
 }
-.map-head h2 {
-  font-size: var(--text-base);
-  font-weight: 700;
-}
-.map-head p {
-  font-size: var(--text-sm);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+.map-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate(2px, 5px);
+  background: rgb(70 45 15 / 0.22);
+  clip-path: var(--torn);
 }
 .map-frame {
   position: relative;
-  height: 15rem;
-  border-radius: var(--r-panel);
-  overflow: hidden;
+  height: 18rem;
+  clip-path: var(--torn);
   background: var(--map-land);
   isolation: isolate;
 }
 .map-section--tall .map-frame {
-  height: 20rem;
+  height: 28rem;
+}
+/* Darkened edges, like old paper; it never blocks taps on the map. */
+.map-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgb(110 70 25 / 0) 62%, rgb(110 70 25 / 0.3) 100%);
+}
+/* The map never rotates, so north is always up. */
+.map-compass {
+  position: absolute;
+  left: var(--s3);
+  bottom: var(--s3);
+  z-index: 1;
+  width: 3.5rem;
+  height: 3.5rem;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(60 35 10 / 0.3));
 }
 .map-frame .map {
   /* Two classes so MapLibre's own .maplibregl-map { position: relative } can't win. */
@@ -259,22 +318,25 @@
 }
 .map-locate {
   position: absolute;
-  top: var(--s3);
-  right: var(--s3);
+  top: var(--s4);
+  right: var(--s4);
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
   min-height: 2.75rem;
-  padding: 0 var(--s4);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 4px 12px rgb(59 20 36 / 0.14);
+  padding: 0 var(--s3);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-button);
+  background: var(--surface);
   color: var(--ink);
-  font-weight: 600;
-  font-size: var(--text-sm);
+  font-weight: 700;
+  font-size: var(--text-base);
   cursor: pointer;
+  transition: transform 0.15s var(--ease-out);
+}
+.map-locate:active {
+  transform: translateY(1px);
 }
 .map-locate svg {
   width: 1.125rem;
@@ -282,7 +344,7 @@
 }
 .map-locate[aria-pressed='true'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 .map-message:empty {
   display: none;
@@ -291,13 +353,16 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
+/* Where she is: a solid ink dot in a paper ring, bigger than the trail's dots. */
 .you-dot {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: #2f6fde;
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 6px rgb(47 111 222 / 0.2);
+  background: var(--ink);
+  border: 4px solid #f5ebd3;
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 0 0 9px rgb(46 31 18 / 0.18);
 }
 
 /* Answer */
@@ -307,21 +372,18 @@
   gap: var(--s3);
 }
 .answer label {
-  font-weight: 600;
+  font-weight: 700;
 }
-.field--pill {
-  min-height: 3.375rem;
-  padding: 0 1.125rem;
-  border-radius: var(--r-pill);
-  border-width: 1.5px;
+.field--answer {
+  min-height: 3.5rem;
+  padding: 0 var(--s4);
   font-size: var(--text-md);
 }
-.field--pill[aria-invalid='true'] {
+.field--answer[aria-invalid='true'] {
   border-color: var(--error);
 }
 .answer__message {
   min-height: 1.25rem;
-  font-size: 0.9375rem;
   color: var(--muted);
 }
 .answer__message--error {
@@ -353,8 +415,4 @@
   display: flex;
   justify-content: center;
   margin-top: auto;
-}
-.footer .btn--quiet {
-  color: var(--muted);
-  font-weight: 500;
 }

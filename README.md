@@ -61,5 +61,5 @@ The example hunt's answers are: latte, rose, river, ice cream, cinema, book, tow
 
 - Map: [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause) with [OpenFreeMap](https://openfreemap.org) tiles, data © OpenStreetMap contributors.
 - Address search: [Nominatim](https://nominatim.org).
-- Fonts: Instrument Serif and Figtree, SIL Open Font License 1.1 (see `public/licenses/`).
+- Fonts: Fondamento and Alegreya Sans, SIL Open Font License 1.1 (see `public/licenses/`). Both cover Czech.
 - QR codes: [uqr](https://github.com/unjs/uqr) (MIT).
