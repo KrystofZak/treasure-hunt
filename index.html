@@ -56,10 +56,6 @@
         <article class="place-card" id="place-card">
           <h1 class="place-card__name" id="place-name" tabindex="-1"></h1>
           <p class="place-card__note" id="place-note"></p>
-          <a class="btn btn--secondary" id="directions" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z" /></svg>
-            Navigovat
-          </a>
         </article>
       </section>
 
@@ -88,8 +84,21 @@
         <p class="map-message" id="locate-message" role="status"></p>
       </section>
 
+      <article class="start-place" id="start-place" hidden>
+        <p class="start-place__name" id="start-name"></p>
+        <p class="place-card__note" id="start-note"></p>
+        <a class="btn btn--secondary" id="directions" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z" /></svg>
+          Navigovat na start
+        </a>
+      </article>
+
       <form id="answer-form" class="answer" hidden novalidate>
-        <label for="answer" id="answer-label"></label>
+        <div class="riddle">
+          <h2 class="riddle__label" id="riddle-label"></h2>
+          <p class="riddle__text" id="riddle"></p>
+        </div>
+        <label for="answer" id="answer-label">Až místo z hádanky najdeš, napiš heslo, které tam čeká.</label>
         <input
           id="answer"
           class="field field--answer"
@@ -98,7 +107,7 @@
           autocorrect="off"
           spellcheck="false"
           enterkeyhint="go"
-          placeholder="Tvoje odpověď"
+          placeholder="Heslo"
           aria-describedby="answer-message"
         />
         <p id="answer-message" class="answer__message" role="status" aria-live="polite"></p>
@@ -106,8 +115,6 @@
         <button type="button" class="btn btn--quiet" id="hint-toggle">Potřebuješ nápovědu?</button>
         <p class="hint" id="hint" hidden></p>
       </form>
-
-      <button type="button" class="btn btn--primary btn--block found-gift" id="found-gift" hidden>Našla jsem dárek</button>
 
       <footer class="footer" id="footer" hidden>
         <button type="button" class="btn btn--quiet" id="start-over">Začít znovu</button>

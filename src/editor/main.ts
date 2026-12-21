@@ -5,7 +5,7 @@ import { byId, el, show } from '../lib/dom.ts';
 import { type Draft, type DraftPlace, publishHunt, validateDraft } from '../lib/hunt.ts';
 import { PREVIEW_KEY } from '../lib/keys.ts';
 import { type LngLat, type Padding, addPin, createMap, focusOn, frame, pinElement, setRoute } from '../lib/map.ts';
-import { MARK_SVG } from '../lib/mark.ts';
+import { MARK_SVG, START_SVG } from '../lib/mark.ts';
 import { demoDraft } from './demo.ts';
 import { isDraft, loadDraft, newPlaceId, routeLengthKm, saveDraft } from './draft.ts';
 import { printCards, printProblems, qrSvg } from './print.ts';
@@ -28,7 +28,7 @@ const ui = {
   qr: byId('qr'),
   huntUrl: byId<HTMLInputElement>('hunt-url'),
   printStart: byId<HTMLButtonElement>('print-start'),
-  printRiddles: byId<HTMLButtonElement>('print-riddles'),
+  printPasswords: byId<HTMLButtonElement>('print-passwords'),
   problems: byId('problems'),
   backup: byId<HTMLButtonElement>('backup'),
   restore: byId<HTMLInputElement>('restore'),
@@ -44,7 +44,11 @@ const ui = {
   deleteConfirm: byId('delete-confirm'),
   closeCard: byId<HTMLButtonElement>('close-card'),
   riddleWhere: byId('riddle-where'),
+  startHelp: byId('start-help'),
   finaleWrap: byId('finale-wrap'),
+  noteWrap: byId('note-wrap'),
+  /** Fields a place has but the start doesn't: it needs no riddle or password. */
+  placeOnly: ['riddle-wrap', 'answer-wrap', 'also-wrap', 'hint-wrap'].map((id) => byId(id)),
   toast: byId('toast'),
   printRoot: byId('print-root'),
 };
@@ -70,6 +74,8 @@ let toastTimer = 0;
 const markers = new Map<string, Marker>();
 
 const points = (): LngLat[] => draft.places.map((p) => [p.lng, p.lat]);
+/** The first stop is the start; the places after it are numbered from 1, as on her phone. */
+const stopLabel = (index: number): string => (index === 0 ? 'Start' : `Place ${index}`);
 const selectedIndex = (): number => draft.places.findIndex((p) => p.id === selectedId);
 
 const huntMap = createMap(ui.map, draft.places.length > 0 ? points()[0] : [15, 50], draft.places.length > 0 ? 14 : 3.5);
@@ -106,19 +112,24 @@ function toast(message: string): void {
 }
 
 function renderSummary(): void {
-  const n = draft.places.length;
+  const places = draft.places.length - 1;
   const km = routeLengthKm(draft.places).toFixed(1);
-  const counts = n === 0 ? 'No places yet' : n === 1 ? '1 place' : `${n} places, about ${km} km on foot`;
+  const counts =
+    places < 0
+      ? 'No places yet'
+      : places === 0
+        ? 'Only the start so far'
+        : `Start and ${places} ${places === 1 ? 'place' : 'places'}, about ${km} km on foot`;
   ui.summary.textContent = saved
     ? `${counts}. Saved in this browser.`
     : `${counts}. This browser didn't save the draft. Download a backup to keep it.`;
 }
 
-/** The place number in the route list; the gift shows the seal, as on the map. */
-function routeNumber(number: number, isGift: boolean): HTMLElement {
-  if (!isGift) return el('span', { class: 'route__num', text: String(number) });
-  const badge = el('span', { class: 'route__num route__num--gift' });
-  badge.innerHTML = `${MARK_SVG}<span class="visually-hidden">${number}</span>`;
+/** The place number in the route list; the start shows its flag and the gift the seal, as on the map. */
+function routeNumber(index: number, isGift: boolean): HTMLElement {
+  if (index > 0 && !isGift) return el('span', { class: 'route__num', text: String(index) });
+  const badge = el('span', { class: 'route__num route__num--mark' });
+  badge.innerHTML = `${index === 0 ? START_SVG : MARK_SVG}<span class="visually-hidden">${stopLabel(index)}</span>`;
   return badge;
 }
 
@@ -129,9 +140,12 @@ function renderRoute(): void {
     ...draft.places.map((place, i) => {
       const isSelected = place.id === selectedId;
       const isLast = i === n - 1;
-      const sub = [isLast && n > 1 ? 'The gift' : '', place.answer ? `Answer: ${place.answer}` : 'No answer yet']
-        .filter(Boolean)
-        .join('. ');
+      const sub =
+        i === 0
+          ? 'She sees it from the beginning'
+          : [isLast ? 'The gift' : '', place.answer ? `Password: ${place.answer}` : 'No password yet']
+              .filter(Boolean)
+              .join('. ');
       const select = el(
         'button',
         {
@@ -140,7 +154,7 @@ function renderRoute(): void {
           on: { click: () => selectPlace(place.id) },
         },
         [
-          routeNumber(i + 1, isLast && n > 1),
+          routeNumber(i, isLast && n > 1),
           el('span', { class: 'route__text' }, [
             el('span', { class: 'route__name', text: place.name || 'Unnamed place' }),
             el('span', { class: 'route__sub', text: sub }),
@@ -149,7 +163,7 @@ function renderRoute(): void {
       );
       const up = el('button', {
         class: 'icon-button route__move',
-        attrs: { type: 'button', 'aria-label': `Move place ${i + 1} earlier` },
+        attrs: { type: 'button', 'aria-label': `Move ${stopLabel(i).toLowerCase()} earlier` },
         on: { click: () => move(i, -1, 'up') },
       });
       up.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
@@ -157,7 +171,7 @@ function renderRoute(): void {
       up.dataset.dir = 'up';
       const down = el('button', {
         class: 'icon-button route__move',
-        attrs: { type: 'button', 'aria-label': `Move place ${i + 1} later` },
+        attrs: { type: 'button', 'aria-label': `Move ${stopLabel(i).toLowerCase()} later` },
         on: { click: () => move(i, 1, 'down') },
       });
       down.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -179,10 +193,10 @@ function renderMarkers(): void {
   const n = draft.places.length;
   draft.places.forEach((place, i) => {
     const isGift = i === n - 1 && n > 1;
-    const element = pinElement(String(i + 1), isGift ? 'gift' : 'default');
+    const element = pinElement(String(i), i === 0 ? 'start' : isGift ? 'gift' : 'default');
     if (place.id === selectedId) element.classList.add('pin--selected');
     element.setAttribute('role', 'button');
-    element.setAttribute('aria-label', `Place ${i + 1}: ${place.name || 'unnamed'}`);
+    element.setAttribute('aria-label', `${stopLabel(i)}: ${place.name || 'unnamed'}`);
     element.addEventListener('click', (event) => {
       event.stopPropagation();
       if (!addMode) selectPlace(place.id);
@@ -207,15 +221,20 @@ function renderCard(): void {
   if (!place) return;
   const n = draft.places.length;
   const isLast = index === n - 1;
-  ui.cardHeading.textContent = isLast && n > 1 ? `Place ${index + 1}, the gift` : `Place ${index + 1}`;
+  const isStart = index === 0;
+  ui.cardHeading.textContent = isLast && !isStart ? `${stopLabel(index)}, the gift` : stopLabel(index);
+  show(ui.startHelp, isStart);
+  for (const wrap of ui.placeOnly) show(wrap, !isStart);
+  show(ui.noteWrap, !isLast || isStart);
   for (const [key, input] of Object.entries(fields) as [keyof typeof fields, HTMLInputElement][]) {
     if (input.value !== place[key]) input.value = place[key];
   }
   const previous = draft.places[index - 1];
-  ui.riddleWhere.textContent = previous
-    ? `You leave this riddle at place ${index}${previous.name ? `, ${previous.name}` : ''}.`
-    : 'This riddle goes on her start card.';
-  show(ui.finaleWrap, isLast);
+  ui.riddleWhere.textContent =
+    index <= 1
+      ? `Riddle ${index}. She reads it on her phone at the start.`
+      : `Riddle ${index}. She reads it on her phone once she types the password at place ${index - 1}${previous?.name ? `, ${previous.name}` : ''}.`;
+  show(ui.finaleWrap, isLast && !isStart);
   if (finaleField.value !== draft.finale) finaleField.value = draft.finale;
   show(ui.deleteConfirm, false);
   deleteArmedUntil = 0;
@@ -241,7 +260,8 @@ function renderQr(): void {
 function renderAddMode(): void {
   ui.addPlace.setAttribute('aria-pressed', String(addMode));
   ui.addPlaceLabel.textContent = addMode ? 'Cancel' : 'Add a place';
-  ui.addTip.textContent = `Tap the map where place ${draft.places.length + 1} is. Press Esc to cancel.`;
+  const next = draft.places.length === 0 ? 'she starts' : `place ${draft.places.length} is`;
+  ui.addTip.textContent = `Tap the map where ${next}. Press Esc to cancel.`;
   show(ui.addTip, addMode);
   huntMap.map.getCanvas().style.cursor = addMode ? 'crosshair' : '';
 }
@@ -295,7 +315,7 @@ function addPlaceAt(lng: number, lat: number, name = ''): void {
   addMode = false;
   persist();
   renderAll();
-  fields.riddle.focus();
+  (draft.places.length === 1 ? fields.name : fields.riddle).focus();
 }
 
 function setDraft(next: Draft): void {
@@ -362,7 +382,7 @@ async function onPreview(): Promise<void> {
   });
 }
 
-function onPrint(which: 'start' | 'riddles'): void {
+function onPrint(which: 'start' | 'passwords'): void {
   const problems = printProblems(draft, which);
   if (problems.length > 0) {
     toast(problems[0]);
@@ -388,7 +408,7 @@ function onDelete(): void {
   selectedId = places[Math.min(index, places.length - 1)]?.id ?? null;
   persist();
   renderAll();
-  toast(`Place ${index + 1} deleted.`);
+  toast(`${stopLabel(index)} deleted.`);
 }
 
 interface SearchResult {
@@ -474,7 +494,7 @@ async function onRestore(): Promise<void> {
     const parsed: unknown = JSON.parse(await file.text());
     if (!isDraft(parsed)) throw new Error('Not a hunt backup');
     setDraft(parsed);
-    toast(`Restored ${parsed.places.length} places from ${file.name}.`);
+    toast(`Restored the start and ${Math.max(0, parsed.places.length - 1)} places from ${file.name}.`);
   } catch (error) {
     console.error('Restore failed', error);
     toast("That file isn't a hunt backup. Pick a file made with Download backup.");
@@ -491,7 +511,7 @@ for (const [key, input] of Object.entries(fields) as [keyof typeof fields, HTMLI
     renderRoute();
     renderProblems();
     if (key === 'name') {
-      markers.get(place.id)?.getElement().setAttribute('aria-label', `Place ${selectedIndex() + 1}: ${place.name}`);
+      markers.get(place.id)?.getElement().setAttribute('aria-label', `${stopLabel(selectedIndex())}: ${place.name}`);
       renderCard();
     }
   });
@@ -540,7 +560,7 @@ ui.loadExample.addEventListener('click', () => setDraft(demoDraft()));
 ui.publish.addEventListener('click', () => void onPublish());
 ui.preview.addEventListener('click', () => void onPreview());
 ui.printStart.addEventListener('click', () => onPrint('start'));
-ui.printRiddles.addEventListener('click', () => onPrint('riddles'));
+ui.printPasswords.addEventListener('click', () => onPrint('passwords'));
 ui.search.addEventListener('submit', (event) => void onSearch(event));
 ui.backup.addEventListener('click', () => {
   const date = new Date().toISOString().slice(0, 10);

@@ -1,7 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { type GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
+import { AttributionControl, type GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { MARK_SVG } from './mark.ts';
+import { MARK_SVG, START_SVG } from './mark.ts';
 
 // MapLibre finds its worker next to its own file, which bundling breaks. Point it at the copied asset.
 setWorkerUrl(workerUrl);
@@ -10,6 +10,24 @@ setWorkerUrl(workerUrl);
 export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 export type LngLat = [number, number];
+
+/** MapLibre's own control texts (tooltips and screen-reader labels), in Czech. */
+const LOCALE = {
+  'AttributionControl.ToggleAttribution': 'Zobrazit zdroje mapy',
+  'AttributionControl.MapFeedback': 'Nahlásit chybu v mapě',
+  'Map.Title': 'Mapa',
+  'Marker.Title': 'Značka na mapě',
+  'Popup.Close': 'Zavřít',
+};
+
+/** The tile source's credit line, with its one English phrase in Czech. Licences ask for the links, not the wording. */
+const CREDITS_CS =
+  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> ' +
+  '<a href="https://www.openmaptiles.org/" target="_blank">&copy; OpenMapTiles</a> ' +
+  'Data z <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+
+/** Czech name where the map has one (Praha, Staré Město), else the local name. Positron prefers English. */
+const CZECH_NAME: ['coalesce', ['get', string], ['get', string]] = ['coalesce', ['get', 'name:cs'], ['get', 'name']];
 
 /** Paper, ink and faded-wash colours that repaint the grey Positron style as an old map. */
 const LAND = '#E3CC9C';
@@ -75,6 +93,10 @@ function tintStyle(map: MapLibreMap): void {
     for (const [property, value] of Object.entries(paint ?? {}) as [ColorProperty, string][]) {
       map.setPaintProperty(layer.id, property, value);
     }
+    // Road shields show numbers (`ref`); every other label shows a name.
+    if (layer.type === 'symbol' && JSON.stringify(layer.layout?.['text-field'] ?? '').includes('name')) {
+      map.setLayoutProperty(layer.id, 'text-field', CZECH_NAME);
+    }
   }
 }
 
@@ -90,13 +112,22 @@ export function createMap(container: HTMLElement, center: LngLat, zoom: number):
     style: MAP_STYLE_URL,
     center,
     zoom,
-    attributionControl: { compact: true },
+    locale: LOCALE,
+    attributionControl: false,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
+  // Swap in the Czech credit as soon as the tiles describe themselves. This listener is added
+  // before the credits control, so the control reads the Czech text.
+  map.on('sourcedata', (event) => {
+    if (event.sourceDataType !== 'metadata' || event.sourceId !== 'openmaptiles') return;
+    const source = map.getSource(event.sourceId);
+    if (source && source.attribution !== CREDITS_CS) source.attribution = CREDITS_CS;
+  });
+  map.addControl(new AttributionControl({ compact: true }));
   // 'style.load' fires once the style is parsed; 'load' waits for every tile and can lag.
   const ready = new Promise<void>((resolve) => {
     map.once('style.load', () => {
@@ -120,7 +151,7 @@ export function createMap(container: HTMLElement, center: LngLat, zoom: number):
   return { map, ready };
 }
 
-export type PinVariant = 'default' | 'current' | 'gift';
+export type PinVariant = 'default' | 'current' | 'gift' | 'start';
 
 /** The current place: a red X with a paper outline so it reads on any part of the map. */
 const X_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -134,6 +165,7 @@ export function pinElement(label: string, variant: PinVariant, size: 'small' | '
   pin.className = `pin pin--${variant} pin--${size}`;
   if (variant === 'current') pin.innerHTML = X_SVG;
   else if (variant === 'gift') pin.innerHTML = MARK_SVG;
+  else if (variant === 'start') pin.innerHTML = START_SVG;
   else {
     const text = document.createElement('span');
     text.className = 'pin__label';

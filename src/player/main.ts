@@ -19,13 +19,16 @@ const ui = {
   start: byId('screen-start'),
   startTitle: byId('start-title'),
   startIntro: byId('start-intro'),
+  startPlace: byId('start-place'),
+  startName: byId('start-name'),
+  startNote: byId('start-note'),
+  directions: byId<HTMLAnchorElement>('directions'),
   place: byId('screen-place'),
   placeProgress: byId('place-progress'),
   dots: byId('dots'),
   placeCard: byId('place-card'),
   placeName: byId('place-name'),
   placeNote: byId('place-note'),
-  directions: byId<HTMLAnchorElement>('directions'),
   done: byId('screen-done'),
   doneTitle: byId('done-title'),
   finale: byId('finale'),
@@ -35,13 +38,13 @@ const ui = {
   locateLabel: byId('locate-label'),
   locateMessage: byId('locate-message'),
   form: byId<HTMLFormElement>('answer-form'),
-  answerLabel: byId('answer-label'),
+  riddleLabel: byId('riddle-label'),
+  riddle: byId('riddle'),
   answer: byId<HTMLInputElement>('answer'),
   answerMessage: byId('answer-message'),
   unlock: byId<HTMLButtonElement>('unlock'),
   hintToggle: byId<HTMLButtonElement>('hint-toggle'),
   hint: byId('hint'),
-  foundGift: byId<HTMLButtonElement>('found-gift'),
   footer: byId('footer'),
   startOver: byId<HTMLButtonElement>('start-over'),
 };
@@ -95,27 +98,34 @@ async function boot(): Promise<void> {
   render();
 }
 
-function currentPlace(): PlacePayload | undefined {
-  return progress.unlocked[progress.unlocked.length - 1];
+/** The last place she reached, or the start before she has found any. */
+function currentSpot(): LngLat {
+  const place = progress.unlocked[progress.unlocked.length - 1];
+  return place ? [place.lng, place.lat] : [hunt.start.lng, hunt.start.lat];
 }
 
-function directionsUrl(place: PlacePayload): string {
-  const params = new URLSearchParams({ api: '1', destination: `${place.lat},${place.lng}`, travelmode: 'walking' });
+function directionsUrl(lat: number, lng: number): string {
+  const params = new URLSearchParams({ api: '1', destination: `${lat},${lng}`, travelmode: 'walking' });
   return `https://www.google.com/maps/dir/?${params}`;
 }
 
 function render(): void {
   const total = hunt.count;
   const found = progress.unlocked.length;
-  const place = currentPlace();
+  const place = progress.unlocked[found - 1];
   const screen = progress.finished ? 'done' : found === 0 ? 'start' : 'place';
 
   show(ui.start, screen === 'start');
+  show(ui.startPlace, screen === 'start');
   show(ui.place, screen === 'place');
   show(ui.done, screen === 'done');
 
   ui.startTitle.textContent = hunt.title;
   ui.startIntro.textContent = hunt.intro;
+  ui.startName.textContent = `Začni tady: ${hunt.start.name}`;
+  ui.startNote.textContent = hunt.start.note;
+  show(ui.startNote, hunt.start.note !== '');
+  ui.directions.href = directionsUrl(hunt.start.lat, hunt.start.lng);
 
   if (place) {
     ui.placeProgress.textContent = `Místo ${found} z ${total}`;
@@ -127,7 +137,6 @@ function render(): void {
     ui.placeName.textContent = place.name;
     ui.placeNote.textContent = place.note;
     show(ui.placeNote, place.note !== '');
-    ui.directions.href = directionsUrl(place);
   }
 
   ui.finale.textContent = progress.unlocked[total - 1]?.finale || 'Tvůj dárek je přímo tady.';
@@ -135,26 +144,28 @@ function render(): void {
   const asking = !progress.finished && found < total;
   show(ui.form, asking);
   if (asking) {
-    ui.answerLabel.textContent =
-      found === 0
-        ? 'Vyřeš hádanku na své kartičce a napiš odpověď.'
-        : 'Vyřešila jsi hádanku, která tu na tebe čekala? Napiš odpověď.';
-    ui.unlock.textContent = checking ? 'Ověřuji…' : found === 0 ? 'Odemknout první místo' : 'Odemknout další místo';
+    ui.riddleLabel.textContent = `Hádanka ${found + 1}`;
+    setRiddle(found === 0 ? hunt.startRiddle : (place?.nextRiddle ?? ''));
+    const last = found === total - 1;
+    ui.unlock.textContent = checking ? 'Ověřuji…' : last ? 'Odemknout poklad' : 'Odemknout další hádanku';
     ui.unlock.disabled = checking;
     const hintText = found === 0 ? hunt.startHint : (place?.nextHint ?? '');
     ui.hint.textContent = hintText;
     show(ui.hint, hintOpen && hintText !== '');
     show(ui.hintToggle, !hintOpen && hintText !== '');
   }
-  show(ui.foundGift, !progress.finished && found === total);
   show(ui.footer, found > 0);
 
-  show(ui.mapSection, found > 0);
   ui.mapSection.classList.toggle('map-section--tall', progress.finished);
-  if (found > 0) renderMap();
+  show(ui.mapSection, true);
+  renderMap();
 }
 
-// The map library is large, so it loads only once the first place is unlocked.
+function setRiddle(text: string): void {
+  ui.riddle.replaceChildren(...text.split('\n').map((line) => el('span', { class: 'riddle__line', text: line })));
+}
+
+// The map library is large, so it loads after the first screen is on show.
 type MapLib = typeof import('../lib/map.ts');
 let mapLib: Promise<MapLib> | null = null;
 const loadMapLib = (): Promise<MapLib> => (mapLib ??= import('../lib/map.ts'));
@@ -164,7 +175,7 @@ function renderMap(): void {
     .then(drawMap)
     .catch((error: unknown) => {
       console.error('Map failed to load', error);
-      ui.locateMessage.textContent = 'Mapa se nenačetla. Tlačítko Navigovat pořád funguje.';
+      ui.locateMessage.textContent = 'Mapa se nenačetla. Hádanky fungují i bez ní.';
     });
 }
 
@@ -173,23 +184,31 @@ function mapPadding(): number {
   return Math.max(24, Math.min(56, Math.round(ui.mapContainer.clientWidth * 0.15)));
 }
 
+/** Her map shows the start and the places she has reached, never the one she is looking for. */
 function drawMap({ addPin, createMap, frame, pinElement, setRoute }: MapLib): void {
-  const points: LngLat[] = progress.unlocked.map((p) => [p.lng, p.lat]);
-  if (points.length === 0) return;
+  const start: LngLat = [hunt.start.lng, hunt.start.lat];
+  const points: LngLat[] = [start, ...progress.unlocked.map((p): LngLat => [p.lng, p.lat])];
   huntMap ??= createMap(ui.mapContainer, points[points.length - 1], 15);
   const { map, ready } = huntMap;
   map.resize();
 
   for (const marker of markers) marker.remove();
-  markers = progress.unlocked.map((place, i) => {
-    const isLastPlace = i === hunt.count - 1;
-    const isCurrent = i === progress.unlocked.length - 1 && !progress.finished;
-    const variant = isLastPlace ? 'gift' : isCurrent ? 'current' : 'default';
-    const element = pinElement(String(i + 1), variant, isCurrent ? 'large' : 'small');
-    element.setAttribute('role', 'img');
-    element.setAttribute('aria-label', `Místo ${i + 1}: ${place.name}`);
-    return addPin(map, [place.lng, place.lat], element);
-  });
+  const atStart = progress.unlocked.length === 0;
+  const startPin = pinElement('', 'start', atStart ? 'large' : 'small');
+  startPin.setAttribute('role', 'img');
+  startPin.setAttribute('aria-label', `Start: ${hunt.start.name}`);
+  markers = [
+    addPin(map, start, startPin),
+    ...progress.unlocked.map((place, i) => {
+      const isLastPlace = i === hunt.count - 1;
+      const isCurrent = i === progress.unlocked.length - 1 && !progress.finished;
+      const variant = isLastPlace ? 'gift' : isCurrent ? 'current' : 'default';
+      const element = pinElement(String(i + 1), variant, isCurrent ? 'large' : 'small');
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', `Místo ${i + 1}: ${place.name}`);
+      return addPin(map, [place.lng, place.lat], element);
+    }),
+  ];
 
   void ready.then(() => {
     setRoute(map, points);
@@ -202,7 +221,7 @@ async function onSubmit(event: SubmitEvent): Promise<void> {
   if (checking) return;
   const value = ui.answer.value;
   if (value.trim() === '') {
-    showAnswerError('Nejdřív napiš odpověď.');
+    showAnswerError('Nejdřív napiš heslo.');
     return;
   }
   checking = true;
@@ -216,18 +235,20 @@ async function onSubmit(event: SubmitEvent): Promise<void> {
   checking = false;
   if (!unlocked) {
     render();
-    showAnswerError('To není ono. Přečti si hádanku znovu, nebo otevři nápovědu.');
+    showAnswerError('Tohle heslo nesedí. Jsi na místě, kam vede hádanka?');
     return;
   }
-  progress = { ...progress, unlocked: [...progress.unlocked, unlocked] };
+  const unlockedAll = progress.unlocked.length + 1 === hunt.count;
+  progress = { ...progress, unlocked: [...progress.unlocked, unlocked], finished: unlockedAll };
   saveProgress(progress);
   hintOpen = false;
   ui.answer.value = '';
   clearAnswerError();
+  if (unlockedAll) stopLocating();
   render();
-  celebrate(ui.placeCard);
+  celebrate(unlockedAll ? ui.done : ui.placeCard);
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  ui.placeName.focus({ preventScroll: true });
+  (unlockedAll ? ui.doneTitle : ui.placeName).focus({ preventScroll: true });
 }
 
 function showAnswerError(message: string): void {
@@ -249,16 +270,6 @@ function celebrate(node: HTMLElement): void {
   node.classList.remove('is-entering');
   void node.offsetWidth;
   node.classList.add('is-entering');
-}
-
-function onFoundGift(): void {
-  progress = { ...progress, finished: true };
-  saveProgress(progress);
-  stopLocating();
-  render();
-  celebrate(ui.done);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  ui.doneTitle.focus({ preventScroll: true });
 }
 
 function onStartOver(): void {
@@ -301,7 +312,7 @@ function startLocating({ addPin, frame }: MapLib): void {
     return;
   }
   if (!('geolocation' in navigator) || !huntMap) {
-    ui.locateMessage.textContent = 'Tenhle telefon neumí sdílet polohu. Tlačítko Navigovat pořád funguje.';
+    ui.locateMessage.textContent = 'Tenhle telefon neumí sdílet polohu.';
     return;
   }
   const { map } = huntMap;
@@ -319,10 +330,9 @@ function startLocating({ addPin, frame }: MapLib): void {
       }
       ui.locateLabel.textContent = 'Skrýt polohu';
       ui.locateMessage.textContent = '';
-      const place = currentPlace();
-      if (!framed && place) {
+      if (!framed) {
         framed = true;
-        frame(map, [at, [place.lng, place.lat]], mapPadding());
+        frame(map, [at, currentSpot()], mapPadding());
       }
     },
     (error) => {
@@ -330,8 +340,8 @@ function startLocating({ addPin, frame }: MapLib): void {
       stopLocating();
       ui.locateMessage.textContent =
         error.code === error.PERMISSION_DENIED
-          ? 'Poloha je pro tuhle stránku vypnutá. Zapni ji v nastavení prohlížeče, nebo použij Navigovat.'
-          : 'Polohu se nepodařilo zjistit. Zkus to venku, nebo použij Navigovat.';
+          ? 'Poloha je pro tuhle stránku vypnutá. Zapni ji v nastavení prohlížeče.'
+          : 'Polohu se nepodařilo zjistit. Zkus to venku.';
     },
     { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
   );
@@ -343,7 +353,6 @@ ui.hintToggle.addEventListener('click', () => {
   hintOpen = true;
   render();
 });
-ui.foundGift.addEventListener('click', onFoundGift);
 ui.startOver.addEventListener('click', onStartOver);
 ui.locate.addEventListener('click', onLocate);
 ui.retry.addEventListener('click', () => void boot());

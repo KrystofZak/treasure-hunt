@@ -18,42 +18,36 @@ function startCard(draft: Draft, url: string): HTMLElement {
     el('h1', { class: 'pcard__title', text: draft.title }),
     qr,
     el('p', { class: 'pcard__small', text: 'Naskenuj kód telefonem a začni' }),
-    el('p', { class: 'pcard__label', text: 'Hádanka 1' }),
-    el('p', { class: 'pcard__riddle', text: draft.places[0]?.riddle ?? '' }),
   ]);
 }
 
-function riddleCard(draft: Draft, index: number): HTMLElement {
-  const foundAt = draft.places[index - 1];
+/** The card you leave at a place: the word she types to unlock the next riddle. */
+function passwordCard(draft: Draft, index: number): HTMLElement {
+  const place = draft.places[index];
   return el('article', { class: 'pcard' }, [
-    el('p', { class: 'pcard__label', text: `Hádanka ${index + 1}` }),
-    el('p', { class: 'pcard__riddle pcard__riddle--big', text: draft.places[index].riddle }),
-    el('p', { class: 'pcard__small', text: 'Vyřeš ji a odpověď napiš do telefonu.' }),
-    el('p', {
-      class: 'pcard__footer',
-      text: foundAt.name ? `Čekala na tebe na místě ${index}: ${foundAt.name}` : `Čekala na tebe na místě ${index}`,
-    }),
+    el('p', { class: 'pcard__label', text: `Místo ${index}` }),
+    el('p', { class: 'pcard__password', text: place.answer }),
+    el('p', { class: 'pcard__small', text: 'Napiš to do telefonu.' }),
+    el('p', { class: 'pcard__footer', text: place.name }),
   ]);
 }
 
 /** Problems that make a print useless, in plain words. */
-export function printProblems(draft: Draft, which: 'start' | 'riddles'): string[] {
-  if (draft.places.length === 0) return ['Add at least one place first.'];
-  if (which === 'start') {
-    return draft.places[0].riddle.trim() === '' ? ['Place 1 needs its riddle before you print the start card.'] : [];
-  }
-  if (draft.places.length < 2) return ['Riddle cards are for places 2 onwards. Add a second place first.'];
+export function printProblems(draft: Draft, which: 'start' | 'passwords'): string[] {
+  if (draft.places.length === 0) return ['Add the start first.'];
+  if (which === 'start') return [];
+  if (draft.places.length < 2) return ['Password cards are for the places after the start. Add a place first.'];
   return draft.places
     .map((place, i) => ({ place, i }))
-    .filter(({ place, i }) => i > 0 && place.riddle.trim() === '')
-    .map(({ i }) => `Place ${i + 1} needs its riddle before you print the riddle cards.`);
+    .filter(({ place, i }) => i > 0 && place.answer.trim() === '')
+    .map(({ i }) => `Place ${i} needs its password before you print the password cards.`);
 }
 
-export function printCards(root: HTMLElement, draft: Draft, which: 'start' | 'riddles', url: string): void {
+export function printCards(root: HTMLElement, draft: Draft, which: 'start' | 'passwords', url: string): void {
   const cards =
     which === 'start'
       ? [startCard(draft, url)]
-      : draft.places.slice(1).map((_, i) => riddleCard(draft, i + 1));
+      : draft.places.slice(1).map((_, i) => passwordCard(draft, i + 1));
   const pages: HTMLElement[] = [];
   for (let i = 0; i < cards.length; i += 4) {
     pages.push(el('section', { class: 'ppage' }, cards.slice(i, i + 4)));

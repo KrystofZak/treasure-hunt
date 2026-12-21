@@ -272,19 +272,19 @@
   background: var(--ink);
   color: var(--on-accent);
 }
-/* The last place shows the seal, as on the map. */
-.route__num--gift,
-.route__item.is-selected .route__num--gift {
+/* The start shows its flag and the last place the seal, as on the map. */
+.route__num--mark,
+.route__item.is-selected .route__num--mark {
   border: 0;
   background: none;
   filter: drop-shadow(0 1px 1px rgb(60 35 10 / 0.3));
 }
-.route__num--gift svg {
+.route__num--mark svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.route__item.is-selected .route__num--gift {
+.route__item.is-selected .route__num--mark {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
@@ -618,13 +618,11 @@
     font-weight: 700;
     color: #8e2a1e;
   }
-  .pcard__riddle {
+  .pcard__password {
     font-family: var(--font-display);
-    font-size: 14pt;
-    line-height: 1.3;
-  }
-  .pcard__riddle--big {
-    font-size: 20pt;
+    font-size: 40pt;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
   .pcard__small {
     font-size: 9pt;
