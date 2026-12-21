@@ -17,4 +17,4 @@ if (draftPath) {
 const hunt = await publishHunt(draft);
 const target = new URL('../public/hunt.json', import.meta.url);
 writeFileSync(target, `${JSON.stringify(hunt, null, 2)}\n`);
-console.log(`Wrote ${target.pathname} (start and ${hunt.count} places, id ${hunt.id})`);
+console.log(`Wrote ${target.pathname} (${hunt.count} places, id ${hunt.id})`);

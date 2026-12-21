@@ -1,7 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { AttributionControl, type GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
+import { AttributionControl, type ExpressionSpecification, type GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { MARK_SVG, START_SVG } from './mark.ts';
+import { MARK_SVG } from './mark.ts';
 
 // MapLibre finds its worker next to its own file, which bundling breaks. Point it at the copied asset.
 setWorkerUrl(workerUrl);
@@ -151,22 +151,15 @@ export function createMap(container: HTMLElement, center: LngLat, zoom: number):
   return { map, ready };
 }
 
-export type PinVariant = 'default' | 'current' | 'gift' | 'start';
+export type PinVariant = 'default' | 'gift';
 
-/** The current place: a red X with a paper outline so it reads on any part of the map. */
-const X_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-  <path d="M9 9l22 22M31 9 9 31" stroke="#F5EBD3" stroke-width="12" stroke-linecap="round"/>
-  <path d="M9 9l22 22M31 9 9 31" stroke="#8E2A1E" stroke-width="7" stroke-linecap="round"/>
-</svg>`;
-
-/** A place marker: an inked number for found places, a red X for the current one, the seal for the gift. */
+/** A place marker: an inked number on paper, or the seal for the gift. */
 export function pinElement(label: string, variant: PinVariant, size: 'small' | 'large' = 'large'): HTMLElement {
   const pin = document.createElement('div');
   pin.className = `pin pin--${variant} pin--${size}`;
-  if (variant === 'current') pin.innerHTML = X_SVG;
-  else if (variant === 'gift') pin.innerHTML = MARK_SVG;
-  else if (variant === 'start') pin.innerHTML = START_SVG;
-  else {
+  if (variant === 'gift') {
+    pin.innerHTML = MARK_SVG;
+  } else {
     const text = document.createElement('span');
     text.className = 'pin__label';
     text.textContent = label;
@@ -208,6 +201,62 @@ export function setRoute(map: MapLibreMap, points: LngLat[]): void {
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': '#2E1F12', 'line-width': 3.5, 'line-dasharray': [0.1, 2.4] },
   });
+}
+
+const MARK_SOURCE = 'mark';
+/** Half the length of each stroke of the big X, in metres; enough to cover a building and its grounds. */
+const MARK_ARM_M = 50;
+const METRES_PER_DEGREE = 111_320;
+
+/** The two strokes of the big X centred on a point. */
+function markStrokes(center: LngLat, armMetres = MARK_ARM_M): LngLat[][] {
+  const [lng, lat] = center;
+  const d = armMetres * Math.SQRT1_2;
+  const dLat = d / METRES_PER_DEGREE;
+  const dLng = d / (METRES_PER_DEGREE * Math.cos((lat * Math.PI) / 180));
+  return [
+    [
+      [lng - dLng, lat + dLat],
+      [lng + dLng, lat - dLat],
+    ],
+    [
+      [lng + dLng, lat + dLat],
+      [lng - dLng, lat - dLat],
+    ],
+  ];
+}
+
+/** A line width that stays the same number of metres on the ground at every zoom, never thinner than 1.5px. */
+function groundWidth(metres: number, lat: number): ExpressionSpecification {
+  const metresPerPixelAtZoom0 = 78_271.5 * Math.cos((lat * Math.PI) / 180);
+  const px = (zoom: number) => (metres * 2 ** zoom) / metresPerPixelAtZoom0;
+  return ['interpolate', ['exponential', 2], ['zoom'], 10, 1.5, 14, Math.max(1.5, px(14)), 22, px(22)];
+}
+
+/** Paints the big red X over a spot, like on an old map, or moves or removes it. It sits under the route. */
+export function setMark(map: MapLibreMap, center: LngLat | null): void {
+  const data = {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'MultiLineString' as const, coordinates: center ? markStrokes(center) : [] },
+  };
+  const source = map.getSource<GeoJSONSource>(MARK_SOURCE);
+  if (source) {
+    source.setData(data);
+    return;
+  }
+  map.addSource(MARK_SOURCE, { type: 'geojson', data });
+  const lat = center ? center[1] : 50;
+  const below = map.getLayer('route-line') ? 'route-line' : undefined;
+  const layout = { 'line-cap': 'round' as const };
+  map.addLayer(
+    { id: 'mark-edge', type: 'line', source: MARK_SOURCE, layout, paint: { 'line-color': '#F5EBD3', 'line-width': groundWidth(14, lat) } },
+    below,
+  );
+  map.addLayer(
+    { id: 'mark-ink', type: 'line', source: MARK_SOURCE, layout, paint: { 'line-color': '#8E2A1E', 'line-width': groundWidth(9, lat) } },
+    below,
+  );
 }
 
 /** Moves the camera to show all points, or centres on a single one. */

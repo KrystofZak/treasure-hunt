@@ -9,9 +9,3 @@ export const MARK_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="
   <rect x="29.6" y="27.4" width="4.8" height="6.4" rx="1" fill="#8A1A13"/>
 </svg>`;
 
-/** The start: a red flag on an ink disc. Static markup, safe to inject. */
-export const START_SVG = `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-  <circle cx="16" cy="16" r="15" fill="#2E1F12" stroke="#EBD9B2" stroke-width="1.5"/>
-  <path d="M12 24.5V8" stroke="#EBD9B2" stroke-width="2" stroke-linecap="round"/>
-  <path d="M12.6 8.6h10.2l-2.7 3.9 2.7 3.9H12.6z" fill="#B8382A" stroke="#EBD9B2" stroke-width="1.3" stroke-linejoin="round"/>
-</svg>`;
