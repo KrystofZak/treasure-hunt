@@ -385,12 +385,14 @@
   font-size: var(--text-lg);
   line-height: 1.45;
 }
-/* One verse per line; a verse too long for the phone continues indented, as in a printed poem. */
+/* Always four lines: a verse never wraps, the script shrinks the text instead.
+   The rhymes go ABAB, so the B lines are indented to pair them up. */
 .riddle__line {
   display: block;
+  white-space: nowrap;
+}
+.riddle__line:nth-child(even) {
   padding-left: 1em;
-  text-indent: -1em;
-  text-wrap: balance;
 }
 .answer label {
   font-weight: 700;

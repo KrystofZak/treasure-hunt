@@ -149,7 +149,30 @@ function render(): void {
 
 function setRiddle(text: string): void {
   ui.riddle.replaceChildren(...text.split('\n').map((line) => el('span', { class: 'riddle__line', text: line })));
+  fitRiddle();
+  // The display font may still be loading, and it is wider than the fallback.
+  void document.fonts.ready.then(fitRiddle);
 }
+
+/** Shrinks the riddle until its longest verse fits on one line, so every riddle reads as four lines. */
+function fitRiddle(): void {
+  const box = ui.riddle;
+  box.style.fontSize = '';
+  const room = box.clientWidth;
+  if (room === 0) return;
+  const widest = Math.max(...Array.from(box.children, (line) => line.scrollWidth));
+  if (widest <= room) return;
+  const size = parseFloat(getComputedStyle(box).fontSize);
+  box.style.fontSize = `${Math.floor(((size * room) / widest) * 100) / 100}px`;
+}
+
+let riddleWidth = 0;
+new ResizeObserver(() => {
+  // Refit only when the width changes; the refit itself changes the height.
+  if (ui.riddle.clientWidth === riddleWidth) return;
+  riddleWidth = ui.riddle.clientWidth;
+  fitRiddle();
+}).observe(ui.riddle);
 
 // The map library is large, so it loads after the first screen is on show.
 type MapLib = typeof import('../lib/map.ts');
