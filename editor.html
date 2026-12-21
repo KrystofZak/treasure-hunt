@@ -41,7 +41,7 @@
               </button>
             </div>
             <div class="empty" id="route-empty" hidden>
-              <p>No places yet. Search for the area of your hunt, press Add a place, then tap the map where her first riddle leads.</p>
+              <p>No places yet. Search for the area of your hunt, press Add a place, then tap the map where she starts.</p>
               <button type="button" class="btn btn--quiet" id="load-example">Load the example hunt</button>
             </div>
             <ol class="route" id="route"></ol>
@@ -60,13 +60,13 @@
               <div class="qr" id="qr" role="img" aria-label="QR code that opens her hunt"></div>
               <div class="stack stack--tight">
                 <h2 id="card-heading">Her start card</h2>
-                <p class="muted">The code opens the hunt on her phone. Riddle 1 is printed under it.</p>
+                <p class="muted">The code opens the hunt on her phone. Her riddles are in the app.</p>
               </div>
             </div>
             <label class="label">Her link<input class="field" id="hunt-url" inputmode="url" /></label>
             <div class="row-wrap">
               <button type="button" class="btn btn--secondary" id="print-start">Print start card</button>
-              <button type="button" class="btn btn--secondary" id="print-riddles">Print riddle cards</button>
+              <button type="button" class="btn btn--secondary" id="print-passwords">Print password cards</button>
             </div>
           </section>
 
@@ -75,7 +75,7 @@
           <details class="panel panel--details">
             <summary>Backup</summary>
             <div class="stack">
-              <p class="muted">Your draft is saved in this browser. Keep a copy before clearing browser data or switching computers. The backup contains the answers, so don't put it in the repo.</p>
+              <p class="muted">Your draft is saved in this browser. Keep a copy before clearing browser data or switching computers. The backup contains the riddles and passwords, so don't put it in the repo.</p>
               <div class="row-wrap">
                 <button type="button" class="btn btn--secondary" id="backup">Download backup</button>
                 <label class="btn btn--secondary file-button">Restore backup<input type="file" id="restore" accept="application/json,.json" class="visually-hidden" /></label>
@@ -107,13 +107,14 @@
               </div>
             </div>
             <p class="delete-confirm" id="delete-confirm" hidden></p>
-            <label class="label">Riddle that unlocks it<textarea class="field field--riddle" id="f-riddle" rows="3"></textarea><span class="help" id="riddle-where"></span></label>
-            <label class="label">Answer<input class="field" id="f-answer" autocomplete="off" /><span class="help">Capitals, spaces and accents don't matter.</span></label>
-            <label class="label">Also accept<input class="field" id="f-also" placeholder="Optional, separate with commas" autocomplete="off" /></label>
-            <label class="label">Hint for the riddle<input class="field" id="f-hint" placeholder="Optional" /></label>
+            <p class="help" id="start-help" hidden>She sees the start on her map from the beginning, with riddle 1 under it. Riddle 1 is written on place 1.</p>
+            <label class="label" id="riddle-wrap">Riddle that leads here<textarea class="field field--riddle" id="f-riddle" rows="5"></textarea><span class="help" id="riddle-where"></span></label>
+            <label class="label" id="answer-wrap">Password she finds here<input class="field" id="f-answer" autocomplete="off" /><span class="help">Leave it there yourself, or use a word already written there. Capitals, spaces and accents don't matter.</span></label>
+            <label class="label" id="also-wrap">Also accept<input class="field" id="f-also" placeholder="Optional, separate with commas" autocomplete="off" /></label>
+            <label class="label" id="hint-wrap">Hint for the riddle<input class="field" id="f-hint" placeholder="Optional" /></label>
             <label class="label">Place name she sees<input class="field" id="f-name" /></label>
-            <label class="label">Note she sees when it unlocks<input class="field" id="f-note" placeholder="Optional, e.g. where to look" /></label>
-            <label class="label" id="finale-wrap">What she reads when she finds the gift<textarea class="field field--riddle" id="f-finale" rows="3"></textarea></label>
+            <label class="label" id="note-wrap">Note she sees when she gets there<input class="field" id="f-note" placeholder="Optional, e.g. where to look" /></label>
+            <label class="label" id="finale-wrap">What she reads when she types the last password<textarea class="field field--riddle" id="f-finale" rows="3"></textarea></label>
             <p class="help">Drag the pin on the map to move this place.</p>
           </section>
         </main>

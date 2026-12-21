@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "demo-hunt": "node scripts/make-demo-hunt.ts"
+    "demo-hunt": "node scripts/make-hunt.ts",
+    "hunt": "node scripts/make-hunt.ts hunt-draft.json"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",

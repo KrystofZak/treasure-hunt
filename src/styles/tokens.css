@@ -240,8 +240,8 @@ textarea.field {
   color: var(--subtle);
 }
 
-/* Map pins: inked numbers on paper for found places, a red X for the current one,
-   the wax seal for the gift. All are centred on their place. */
+/* Map pins: a red flag for the start, inked numbers on paper for found places,
+   a red X for the current one, the wax seal for the gift. All are centred on their place. */
 .pin {
   display: grid;
   place-items: center;
@@ -271,6 +271,19 @@ textarea.field {
 .pin--gift {
   width: 2.75rem;
   height: 2.75rem;
+}
+.pin--start {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.pin--start.pin--small {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+.pin--selected.pin--start {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 .pin__label {
   font-weight: 700;

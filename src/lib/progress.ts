@@ -22,6 +22,7 @@ function isPayload(value: unknown): value is PlacePayload {
     typeof p.note === 'string' &&
     typeof p.lat === 'number' &&
     typeof p.lng === 'number' &&
+    typeof p.nextRiddle === 'string' &&
     typeof p.nextHint === 'string'
   );
 }

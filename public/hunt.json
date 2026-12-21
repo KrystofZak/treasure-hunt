@@ -1,142 +1,108 @@
 {
-  "v": 1,
-  "id": "TJp2dcXvjfqZ",
-  "title": "A day planned just for you",
-  "intro": "Eight places, one at a time. Each riddle you solve unlocks the next place on your map, and another riddle waits there. The last place has your gift.",
-  "count": 8,
-  "startHint": "Something you drink, with a heart drawn on top.",
+  "v": 2,
+  "id": "o6msHn15ZScC",
+  "title": "Den naplánovaný jen pro tebe",
+  "intro": "Začni na místě, které vidíš na mapě. Hádanka tě dovede na další místo a tam najdeš heslo, které odemkne další hádanku. Na konci čeká poklad.",
+  "start": {
+    "name": "U Husových sadů",
+    "note": "",
+    "lat": 49.392313,
+    "lng": 13.304712
+  },
+  "startRiddle": "Kde se tvůj přítel kdysi učil řídit\na u zkoušky to tehdy nedal?\nSpojka, brzda – to se nedá šidit…\nJdi tam, kde marně řidičák hledal.",
+  "startHint": "",
+  "count": 7,
   "iterations": 150000,
   "places": [
     {
-      "salt": "EqPDP8D8rXD9VrT4tf8fFw==",
+      "salt": "XIZGeIPpbGiviC3wlEKB5g==",
       "wraps": [
         {
-          "iv": "hZBfSdQZeNTPfzvt",
-          "ct": "3s8ljzb9egH2kP9FGYWk0Bu113Seg2vjuWh00OqdrMcBsgMJyXUx07NTwcmjCIld"
-        },
-        {
-          "iv": "tE8y2RRvwC6d/wAH",
-          "ct": "XRouuq/vGyuLFVe0gy3yjshXrv9pyngx2eJ9g5Dd5MfBFmmVNiVCLKdCKcXY5Agt"
+          "iv": "q4v41FD0RoG+P8AJ",
+          "ct": "V5DB7Q1N6qiiXiEpQh0RkvExoIejSAW+kP3AdsgMp3lbCYoF5mow9Ebk+a0vNR16"
         }
       ],
       "payload": {
-        "iv": "3xuepAT5HfCzULOy",
-        "ct": "oboA0iNxsoJ3hNj7zmAmV6v+9UYgOcyRp6VL8Quj94nZjWjDFqD2caIJrcf4VlD+vjonGuGheFfFk1mNFHc0iqR1m5g1AA/Z6Y3MWgj3PtaKJNuU5aiLkE0zlBKPoHGCruKzS6VJSdh9qa3HF2MKFA0RfElXVc/Fwu3Gb1Z4BL3uKqI6+IU0S3A="
+        "iv": "giV9zd25hllRxVhc",
+        "ct": "t9Zm1T3Pff0jp1Dxk4y4YRJunjyiZo0OKZAzC2UPMokoPEllLqYAFYtsUpy68dhrT7dzctXbvVJaqWkv/UYPJDwTEufu1RXS7pIcFJXRpocaU2Cd8sxEjGRMKqRD0uNMNwAKmNSxlODOw5gKjGOTJflZXkHnlFIRuTbUJU6TpGjbJJ5bc0c8UwNd7BTjAbBPojXqgpUVOSfz76hGohIDjN+XAIAf3ZVxITl0sxYvAlI8sx3+IhQSo2ku0l7++puxovIqUeuVA/GCiXiVlmbwA47uVmoSa7u/oa5IyrOwDKs7uLWw19MxHw0Gi23fTwRZnR8bhx1jS5wIAOx4E7+HDKjLoASgEwZgKoy7mYzaG0l1Ue0="
       }
     },
     {
-      "salt": "sBA71Mz6Vu5fQ6SrzPfDGw==",
+      "salt": "tNW8CldYRa36fbW78UJ1Rw==",
       "wraps": [
         {
-          "iv": "Kca1nYCcGxI/gG7g",
-          "ct": "jntkkG7+Qem0wd4JfedqBw6zTytlk1Ic4C+uYTEJ2QZstxdittXyYPtxygrk4ppH"
-        },
-        {
-          "iv": "+6n3NCymaHBaHR4Y",
-          "ct": "PbFiogEETk+0lQaprLYryc1kkwCP/NDDlc+QWwKgDdlYHCl7zDctXfDdGr/Qm2a3"
+          "iv": "HiSpq2+Qwe/fuY57",
+          "ct": "jo0VhceuAAKBoJedY7B4fULdKVshCESLGFCYwrNZ+Ctl/Ku3iz1qiZTzMMK7tkBd"
         }
       ],
       "payload": {
-        "iv": "QKL+AJrtQmuvbkYi",
-        "ct": "04flLoujRDx4DdxS3N0IXDzbrPOTCAF/OTs8cZOZ6yix/uIBqDTUrG+EO4HyTSyxijG4nbtFlHfVgte7nH+2PLzoH/MP8oXJ1S8meUU5wRJMsmx9Lkiq99B0RwuOGF2yItCoNgJWL4/LmbL9mAgpWbjcCikVKgUAsd+aeZaqS5TsVymFjzvESeZTFy+YiZOGfndRgCg3spy26rfEMwrD2pE7nDbZGZ1l9P3YpDfscJI="
+        "iv": "Fy8WbfANfuPMUWQR",
+        "ct": "VGx29URQe/cdVjF1sQdJuKptluXJEZQYF+fulwZueQwLtv2WxPkHLAO4dCGaciqcq+KhjbPkiInU8ftfmgrqIdnbmMHLp30XgghBugrr/puuxhHTsNVclP/CSOltteL9BTtxCb0GImm3XLDKIVFprTPzl+OtebpJvEX4Dqvx+7ejnES3K6UygSYLyawSsFUwBfT9ufbQCzueZK3/6L9MIat5Vntx70LL/u+7psBKanhEjSxNGcwZ288WieQP/0r6uvGMJdJUNzIA3/zQqcApC7bATSjSVA2A8KQhjw5LY59fJEmlnaFVzUMce4YxizehYWhKfe70a/e+bSGcs5xjmXR5+5C1wGekBE6orE8idst7X1ETHGMWD3GAPu+X1hm9N9S9"
       }
     },
     {
-      "salt": "174JMrb2xWJwPd9HOWySHg==",
+      "salt": "hewMbJe6rzBhrT/i7n/VMg==",
       "wraps": [
         {
-          "iv": "w30wTzDO/BiKJNfo",
-          "ct": "wFg3itP0e+gLPiv+RqMVfZgcW4fnZtxHhKvec1wmnEauGjeU2dY6P9sgih5D63oa"
+          "iv": "rWuEwJKNQ4Ut7Jk4",
+          "ct": "9q/7JsbjiDbtrJ4oyZFttuJQAfPyX5p3LO/OFyPBYyzw6Rkn7xV7OOvpzHl70Ywc"
         }
       ],
       "payload": {
-        "iv": "9wzWziT0RqzntQpW",
-        "ct": "dC/YaSspv17hMDH2BGau4mtBBxr3jw/+CjnGiizKYh8Wt6RIjViqv2kkuRXprs7nLFbEiaTk7Kqmpmoj9sCs1d8LE1ZGSSozp8TqDIt/IaA1/0fbFTQ3JaylnL0ADlJddA8iur6vmBma9Q/HuaVuAkG9+iFqE03jFpprVpCNxmdnRIsfOVQiKDTe7tmZmzP1dv+kdLAkr4LT1QE="
+        "iv": "+yhocm0Jjnk3sYjc",
+        "ct": "H/Nig8h5tTnX9DIJDWFIAeJVdiEFTsFFYiqlvSNY9Fcy6LQX7X/F5imfQvB/p8bloxajMhgP2r1fHukTe809TS4TusqvV2TwalsN2VqLG9DaRtLkSHb7Mi78urewPsIwD5COSrXzK7JJWsI1fNI0DxMoV+uZl7AUpYZ8mNCGbuJ5iTY70Bw6enTR7M+VAkfwvh7Wb5krJrhfeixDzEEAeviW+uR0G0SPDZu5fTdsQNFL7PWl06uLuc5g3Cr+64V73R8s4urA0SMKDn+ANSLyt4IoUG2Egrr5rLMA78s1qntxPAovzhcpSXeavZX63AUScf/0hF7la/beUv9SEK6MEvH+C0yFCn782BI6F1C+jAMKB26b4QOHNA=="
       }
     },
     {
-      "salt": "F0kWpc7JFG3S/TBdWPjcqg==",
+      "salt": "iWmSub20u3ahyOizXPyFZA==",
       "wraps": [
         {
-          "iv": "ZQz1Ol41zRsoll+0",
-          "ct": "VygPFkbupO3Woce43sMScyYsIf+bjTr2c7SufkVZ+YzqBbejk9PIAO732Cu6dY81"
-        },
-        {
-          "iv": "8mNuCmpiOSHFdc0a",
-          "ct": "M3az5tPfvNearSPJlHGJibp86GGSwYQYZTCC4X6yhI6Js9yxsBjUtkHmHmQFnSyh"
+          "iv": "tS1q9kZy3gqMHYI1",
+          "ct": "cfmfP7ZwSIwj3Qv7yU3WARWvjjNmiBROCCq6oFL7YQXrpP128V57UID5P1LnUP/9"
         }
       ],
       "payload": {
-        "iv": "37eyVOki8gdsBEVZ",
-        "ct": "nsXuemYPqI8MrJb4FNW+NHty162fGwnTXeLIa2+Ozsw2N4AM1GU01Qhk2h2NyJlLRpmmf8tUVHmO4e5RlO/EV6Mf+MzFvdK/dRCtPqGORqpmk27z+MpPsOOuLwsqtJggN33LnUJRrTWcUIN7JAm0qbWRd3zlbb5CMYnhAx3YInzZtPg4MUBBHwut6kSNuYd71mHu"
+        "iv": "W2F8onbIPsBbkC9Q",
+        "ct": "nnEaaHZ/eR4noog5UAAgKc/aWjFGxUNuVQ9Yh9ttXPmZE9pRwnS6wk/UffLoyT9DQTYRcgs9B3djm5xLZKVFWjqdedhRmH8gJ/0WnwgC/ZZoP9LgEBwx9li8qGGOxXbA80VRxn1aQkzFkU3x1OMDzErpaxs+0bL2lJ1R+hWPxwhFVGgO4EOGN4V3afsjrzUCISuoyf4GLBSXnp6Mxru7YvtUuYXr38mKIL6Q0QjGLh2ObLyzmoY5EhShsjLZx30QAHAWU7Ns1Mq6bCoP1pFvQhmCxLBbMeIoI/7ixYED0ze3FEB5Skhu78MgamYPwb2yISOxKustT+yCH+06+vk9zjEqRb823VdFMCeDGEK98zaaYb9xI+DnDHHeoqYILKv9SY0ehBI="
       }
     },
     {
-      "salt": "OcN7nbA3V9U84HHhAxnipg==",
+      "salt": "ypa6tmv5ZZ8MtmphVBTyVQ==",
       "wraps": [
         {
-          "iv": "W+Ie6wpUbkvOs/6X",
-          "ct": "5CFUvdIvM743hO4VlXRtqtehnfMuXs0DBIA3r+licri1JNN8eev43sgUSHuCHhOO"
-        },
-        {
-          "iv": "TRKhXNDWMX/kVQCL",
-          "ct": "0UwAdVgB2GdQqupcWOPtm4C09OaAb5twI3iQ8unffOkGxHeiS1DqGduKCiJmqvJF"
-        },
-        {
-          "iv": "6Itq8HPe1wyO26/a",
-          "ct": "4bMi7Xv8Csnm7k1cf4Iv3Wd/FfFrpeuDA9EDY67swG9++bAp0NrezJen8f4r6DUI"
+          "iv": "NhyNcPGhkacJsubt",
+          "ct": "c7r/lDbn9VxCA4+gXomChEYDCKCinl5ij1vaJPVbLGmSMZ7izCkFg1AvC1Uha4Oa"
         }
       ],
       "payload": {
-        "iv": "cy1LLXt4DqwXk+q+",
-        "ct": "PR0EsUhEvuELPezDB/I8r9G3u+7An5Iu/ecHRrqYlZqjhs2f4Brt2yRisAVPqbX5SL0kkw6n9z50TSNKStwghPVx8Y8Ks/NQrIkZz8OvTO6KZfoUyTPa+q1mQoY4GgREqBAlS62iqMjkBt69S2zxP1ZazE19Gx59pbNrJ6zWFyVnBUZuN0cxJ9PRycmy+PvZO4w="
+        "iv": "O1HHkkexjjt/NSPj",
+        "ct": "e0EwrI/6o9KFDdnVknd/h6NrExYsnto3sMNKNAIIv65zDikt9Ue2nVg/SFwvvwJXhpX2cKDP2Zfsc7/J35nNuW1h5EWHNnlmUWFJy/Xh2Bhb+1+rr1RH46iJkVAn+4m/9omhXiZ8Ui9fn9GpgaVbmZepONHZ2VG0Yme6xN49iaRKhq7irzM0DLC8KbFMUJZi4J8DenRxcTUp4VrKQpDHOw/37C1dppiLIfSAl+REPRUXO6SRNToF6dON8kNY5neqGPOeuDzm4Y8+o4uwj5OTIOAaSlyqEpXh0wqv46xnCgQo5GvC1j66Q4G7mNsBSmD0IgDilap0wihRsz9uRP54WNvkstHFsKsbXLZTp012V0yduwoHUHiT"
       }
     },
     {
-      "salt": "9kidDbJpuCqzk9g9EwAEew==",
+      "salt": "QBPbxZaMmNqdaCTTgx/WQg==",
       "wraps": [
         {
-          "iv": "eeF5g1F1DJbENqQd",
-          "ct": "b5OBZ8k39tB+EIHe1YgPk/kZ40vlgRKQQwmZtKTtzaHAdLvywX7F3gLCTitpr5BA"
-        },
-        {
-          "iv": "Fy+bVJEPdRzL9WN2",
-          "ct": "ubAvkaPNnoYTHBByBhiEV4KkX85iroSsr0oGTK1u7hWHI0kF3xeiL+sLqzK8VLdm"
+          "iv": "uawnYVTgsyhGpU8S",
+          "ct": "nmA5ywIFjV3JHfi9XqmsWmY4pwniaqEkmyFnwYTbqktyPhvPR1nlU+baV+5N4vWb"
         }
       ],
       "payload": {
-        "iv": "gjQJe4FBDqhaUGa8",
-        "ct": "jw5o3WfnPcE0dxnzPrFUxdPKditG64gLAIdpNy4fcpfgyUeW9qbc9NDKGiZGch2xvlQU+frqUlVF9e4Pn0hzj731OUd2O97rcdJttDABu3VgBaPOX8O2qUKpmGECRp9dvzyXf2tWSdp/YFEC9PG5UtcKY9cz6p9N1YnKrUj731haERq5O6QaHmT9A7/7deD+OviAjegfWs8="
+        "iv": "7ACkf0SolX+3oiVb",
+        "ct": "0FXVDuyondqHbAKWF23oVVRXd9Br3t9S1ZWxjh4w6PDDgwoTv8Y3F6kDNDd8KmFbLRz0PM5AZKhXMV8h0RNiMIrdK1TcQBpUFFD3yT23/yxE5bG7YaouzJ7e+w2gVI8bRR5mpTcAisFsyCjVVF7tSQ1dGdPVlmqsqdMz3RIpCZdimzprN+ALBEPbpZgm8zBvKDshjqw8CvfNwlzS9bCSxlP8vbcqaljOX9LQrjQi4PuBvBLARgqnVTOOY+Pd37Xe99HUwVfqFcyP16rwedaK7+fKEOJQGDKHrfxDMUaIV2KNRZgDTIdA2UDGi6AlyNqqpK/WkMC5gvczS5WHWupDqn7hhkuIzt2FyT7XR7lPW+nIKIUPji8Y/qTTyzdS3b5s2ulwxw/S/TjDKNSAz9oheAchiT4up7ZlzqtGc0Q="
       }
     },
     {
-      "salt": "wyJKWwvFU3FZ1KCDsnFS7g==",
+      "salt": "0t+/PxiUyjj2PhrEzSbzZw==",
       "wraps": [
         {
-          "iv": "kKwIkVG+gbk5hgFO",
-          "ct": "K25yDaW22kHWebvNYanBpv1lnpIj1Vw7qo/fn/apos/+2njuAQ9D0IyDRqiyYUMj"
-        },
-        {
-          "iv": "UE9L99E/zamwmU2Y",
-          "ct": "kwCvTK7xn0yTB4w6YDhmWzsQE7jjGXak9hAFbJS5OnvMU6GnIoljZkLyNmMtX+9x"
+          "iv": "xN5sSpL+TcLun6PW",
+          "ct": "K3YfMAEOKSchnguC9/MNUlzK+V0/aIt14anwzO3AuKWgt3FBzE1/q7ywhHYSKYat"
         }
       ],
       "payload": {
-        "iv": "266yGXHpP6YvESMd",
-        "ct": "G9BDyirmBExf9EVzdyCusPQrDiVjnt7PYomlMphe5o6fInm4RK/db38fYgpdmsbW4BQBTMLXrEEFlbr/E4H4PJfI5jdj6copP+8gGIX0GlhZ+znyGO491XI4askifDq70h9pRsOM5n81mCfyfzSL5qM9Lc7RLMG2yDzrufIQe4yqBv9US4drDwEv8+bUkpSObQW3EQSLPupb"
-      }
-    },
-    {
-      "salt": "01TGyF5ZsJReUQIUj/VSPg==",
-      "wraps": [
-        {
-          "iv": "nBVfeAQGXmjTHJC0",
-          "ct": "V2nWPjTE3hJXbMyN0OJSxjgfoNGYtp4z9ap6owxY3/J3BGBj3qvZ1daQvdRvdKdG"
-        }
-      ],
-      "payload": {
-        "iv": "TmDzzCN/kROS3vco",
-        "ct": "8eRDkUmrTJVK1ALgeB3Fp9VV0zHJ0LYvjSNC7BcXgkxtc3pSKHYM9M5K/3cuRpPt9z45u94gLB95SJngYfe+ZzedzQ1oiX2eIqhfR6pMqYZA4S+UfrCOEW3Odc78ta/7xgG1bMnrT7l01B8ioKlg5i9Itgq4QtxlbdUtl7gsUUNX8YRpGTpg7kt4t24viN5+02QuBuIYrmDaEGsuvzV9OxSk9/7kzOOn/1Ng8/w3y11gFFwkg/HMuHAMHKO4bwJAHt8A9B6RQyXjO2ucag=="
+        "iv": "dDtvRqKGobldWyRN",
+        "ct": "RP2TJNyEFMOs9QOz+MaaYmcPYY0Dp6ZGhBqkR+AJVF7f02otcQFXP6rLkIbof1n72SrG2bG1VFv3i3rl3jO6uORuVUbEJA4q4wtq8/1xm/4xLW70TAqpu0uHk7i6gJXCSPtOlF7054OQxZpAKnsOj2Z2tuRHvZSfkRlN1CdSQvQPeJYZMmUp41VH/Egmldo1DVdRFin//0OhrCIee81UKNoCmaQRqSkZNvlYdNzj"
       }
     }
   ]

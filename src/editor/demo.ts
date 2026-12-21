@@ -5,9 +5,20 @@ export function demoDraft(): Draft {
   return {
     title: 'A day planned just for you',
     intro:
-      'Eight places, one at a time. Each riddle you solve unlocks the next place on your map, and another riddle waits there. The last place has your gift.',
+      'Start at the tower on your map. Each riddle leads you to a place where a password is waiting, and the password unlocks the next riddle. The last place has your gift.',
     finale: 'You found every place. Your gift is right behind you.',
     places: [
+      {
+        id: 'demo-start',
+        lat: 50.08713,
+        lng: 14.42776,
+        name: 'Powder Tower',
+        note: 'Stand under the arch and read riddle 1.',
+        riddle: '',
+        answer: '',
+        alsoAccept: '',
+        hint: '',
+      },
       {
         id: 'demo-1',
         lat: 50.08747,

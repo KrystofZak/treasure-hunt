@@ -22,8 +22,8 @@
   order: -1;
 }
 .place-card,
+.start-place,
 .answer,
-.found-gift,
 .footer {
   order: 1;
 }
@@ -199,7 +199,19 @@
   color: var(--muted);
   text-wrap: pretty;
 }
-.place-card .btn {
+
+/* Start: where she begins, under the map. */
+.start-place {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+.start-place__name {
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+.start-place .btn {
   margin-top: var(--s2);
 }
 
@@ -371,8 +383,34 @@
   flex-direction: column;
   gap: var(--s3);
 }
+/* The riddle is the main thing on the screen, written like the rest of the map. */
+.riddle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.riddle__label {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.riddle__text {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+/* One verse per line; a verse too long for the phone continues indented, as in a printed poem. */
+.riddle__line {
+  display: block;
+  padding-left: 1em;
+  text-indent: -1em;
+  text-wrap: balance;
+}
 .answer label {
   font-weight: 700;
+  text-wrap: balance;
 }
 .field--answer {
   min-height: 3.5rem;

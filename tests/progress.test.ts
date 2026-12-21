@@ -23,7 +23,7 @@ class MemoryStorage implements Storage {
   }
 }
 
-const place = { name: 'Café', note: '', lat: 50, lng: 14, nextHint: 'drink' };
+const place = { name: 'Café', note: '', lat: 50, lng: 14, nextRiddle: 'r2', nextHint: 'drink' };
 
 describe('progress', () => {
   it('starts empty', () => {

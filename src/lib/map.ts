@@ -1,7 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { AttributionControl, type GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { MARK_SVG } from './mark.ts';
+import { MARK_SVG, START_SVG } from './mark.ts';
 
 // MapLibre finds its worker next to its own file, which bundling breaks. Point it at the copied asset.
 setWorkerUrl(workerUrl);
@@ -151,7 +151,7 @@ export function createMap(container: HTMLElement, center: LngLat, zoom: number):
   return { map, ready };
 }
 
-export type PinVariant = 'default' | 'current' | 'gift';
+export type PinVariant = 'default' | 'current' | 'gift' | 'start';
 
 /** The current place: a red X with a paper outline so it reads on any part of the map. */
 const X_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -165,6 +165,7 @@ export function pinElement(label: string, variant: PinVariant, size: 'small' | '
   pin.className = `pin pin--${variant} pin--${size}`;
   if (variant === 'current') pin.innerHTML = X_SVG;
   else if (variant === 'gift') pin.innerHTML = MARK_SVG;
+  else if (variant === 'start') pin.innerHTML = START_SVG;
   else {
     const text = document.createElement('span');
     text.className = 'pin__label';
