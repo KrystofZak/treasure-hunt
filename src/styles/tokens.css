@@ -301,6 +301,18 @@ textarea.field {
   background-color: var(--surface);
   color: var(--ink);
 }
+/* MapLibre's stylesheet loads after this one, so these selectors carry an extra class. */
+.maplibregl-map .maplibregl-ctrl-attrib {
+  font-family: var(--font-ui);
+}
+/* The (i) credits toggle is a <summary>, not a button. */
+.maplibregl-map .maplibregl-ctrl-attrib-button:focus {
+  box-shadow: none;
+}
+.maplibregl-map .maplibregl-ctrl-attrib-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
